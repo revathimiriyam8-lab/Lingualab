@@ -543,3 +543,81 @@ async function startServer() {
       id: `att-${crypto.randomBytes(4).toString('hex')}`,
       exerciseId: ex.id,
       exerciseTitle: ex.title,
+      exerciseType: ex.type,
+      language: ex.language,
+      correct,
+      score,
+      maxScore: ex.points,
+      submittedAnswer: submittedDisplay.slice(0, 180),
+      feedback: correct ? ex.explanation : `${ex.explanation} Expected: ${expectedDisplay}`,
+      timestamp: new Date().toISOString(),
+    };
+    ws.exerciseAttempts.unshift(attempt);
+    if (ws.exerciseAttempts.length > 100) ws.exerciseAttempts = ws.exerciseAttempts.slice(0, 100);
+    logStudyActivity(ws, 'exercise', ex.language, 4, `${correct ? 'Passed' : 'Tried'} exercise: ${ex.title}`);
+    commitStore();
+
+    res.json({
+      attempt,
+      correct,
+      expectedAnswer: expectedDisplay,
+      explanation: ex.explanation,
+      workspace: buildWorkspacePayload(user),
+    });
+  });
+
+  // --- Listening Practice (Server-side comprehension scoring) ---
+  app.post('/api/listening/:id/submit', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+    const lesson = SEED_LISTENING.find((l) => l.id === req.params.id);
+    if (!lesson) return void res.status(404).json({ error: 'Listening lesson not found.' });
+
+    const answers = (req.body?.answers && typeof req.body.answers === 'object')
+      ? req.body.answers as Record<string, number>
+      : {};
+
+    let correctCount = 0;
+    const results = lesson.questions.map((q) => {
+      const selected = Number(answers[q.id]);
+      const isCorrect = Number.isInteger(selected) && selected === q.correctIndex;
+      if (isCorrect) correctCount++;
+      return {
+        questionId: q.id,
+        correct: isCorrect,
+        correctIndex: q.correctIndex,
+        explanation: q.explanation,
+      };
+    });
+
+    const totalQuestions = lesson.questions.length;
+    const scorePercent = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+
+    ws.listeningAttempts.unshift({
+      id: `lat-${crypto.randomBytes(4).toString('hex')}`,
+      listeningId: lesson.id,
+      title: lesson.title,
+      language: lesson.language,
+      correctCount,
+      totalQuestions,
+      scorePercent,
+      timestamp: new Date().toISOString(),
+    });
+    logStudyActivity(ws, 'listening', lesson.language, 5, `Listening check: ${lesson.title} (${scorePercent}%)`);
+    commitStore();
+
+    res.json({
+      correctCount,
+      totalQuestions,
+      scorePercent,
+      results,
+      workspace: buildWorkspacePayload(user),
+    });
+  });
+
+  // --- Study Planner ---
+  app.post('/api/planner/sessions', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
