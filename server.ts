@@ -699,3 +699,81 @@ async function startServer() {
 
     if (typeof req.body?.name === 'string' && cleanStr(req.body.name, 80).length >= 2) {
       user.name = cleanStr(req.body.name, 80);
+    }
+    if (typeof req.body?.preferredLanguage === 'string' && cleanStr(req.body.preferredLanguage, 40)) {
+      user.preferredLanguage = cleanStr(req.body.preferredLanguage, 40);
+    }
+    if (req.body?.dailyGoalMinutes !== undefined) {
+      const mins = Number(req.body.dailyGoalMinutes);
+      if (Number.isFinite(mins) && mins >= 5 && mins <= 240) {
+        user.dailyGoalMinutes = Math.round(mins);
+      }
+    }
+    if (isValidTheme(req.body?.theme)) {
+      user.theme = req.body.theme;
+    }
+    commitStore();
+    res.json(buildWorkspacePayload(user));
+  });
+
+  app.get('/api/export', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+
+    const exportPayload = {
+      app: 'LinguaLab',
+      exportedAt: new Date().toISOString(),
+      schemaVersion: 1,
+      profile: {
+        preferredLanguage: user.preferredLanguage,
+        dailyGoalMinutes: user.dailyGoalMinutes,
+        theme: user.theme,
+      },
+      data: {
+        enrolledCourseIds: ws.enrolledCourseIds,
+        completedLessonIds: ws.completedLessonIds,
+        bookmarkedLessonIds: ws.bookmarkedLessonIds,
+        vocab: ws.vocab,
+        grammarStates: ws.grammarStates,
+        plannedSessions: ws.plannedSessions,
+        studyLogs: ws.studyLogs,
+        exerciseAttempts: ws.exerciseAttempts,
+        listeningAttempts: ws.listeningAttempts,
+      },
+    };
+    res.setHeader('Content-Disposition', 'attachment; filename="lingualab-progress.json"');
+    res.json(exportPayload);
+  });
+
+  app.post('/api/import', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+
+    const payload = req.body;
+    if (!payload || payload.app !== 'LinguaLab' || typeof payload.data !== 'object' || !payload.data) {
+      res.status(400).json({ error: 'Invalid LinguaLab backup file format.' });
+      return;
+    }
+
+    const d = payload.data as Record<string, unknown>;
+    if (Array.isArray(d.enrolledCourseIds)) {
+      ws.enrolledCourseIds = d.enrolledCourseIds.filter((x): x is string => typeof x === 'string').slice(0, 50);
+    }
+    if (Array.isArray(d.completedLessonIds)) {
+      ws.completedLessonIds = d.completedLessonIds.filter((x): x is string => typeof x === 'string').slice(0, 200);
+    }
+    if (Array.isArray(d.bookmarkedLessonIds)) {
+      ws.bookmarkedLessonIds = d.bookmarkedLessonIds.filter((x): x is string => typeof x === 'string').slice(0, 200);
+    }
+    if (Array.isArray(d.vocab)) {
+      ws.vocab = d.vocab
+        .slice(0, 500)
+        .filter((v): v is Record<string, unknown> => Boolean(v && typeof v === 'object' && typeof v.word === 'string' && typeof v.translation === 'string'))
+        .map((v) => ({
+          id: cleanStr(v.id, 60) || `voc-imp-${crypto.randomBytes(4).toString('hex')}`,
+          language: cleanStr(v.language, 40) || 'Spanish',
+          word: cleanStr(v.word, 100),
+          phonetic: cleanStr(v.phonetic, 80) || undefined,
+          translation: cleanStr(v.translation, 120),
