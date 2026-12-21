@@ -72,3 +72,39 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+.card-flip-perspective {
+  perspective: 1100px;
+}
+
+.card-flip-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.card-flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-flip-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-flip-inner {
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Custom subtle range styling for audio player scrubber */
+input[type="range"].audio-scrubber {
+  accent-color: #E8644C;
+}
