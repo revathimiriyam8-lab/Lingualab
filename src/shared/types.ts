@@ -125,3 +125,67 @@ export interface ExerciseItem {
   type: ExerciseType;
   title: string;
   prompt: string;
+  context?: string;
+  options?: string[];
+  /** Word pool for word_order (shuffled on client) */
+  tokens?: string[];
+  /** Pairs for matching (right column shuffled on client) */
+  matchingPairs?: MatchingPair[];
+  /** Accepted answer(s) stripped before sending to client */
+  correctAnswer?: string | string[];
+  correctIndex?: number;
+  explanation: string;
+  points: number;
+}
+
+/** Client-safe exercise item without answer keys */
+export interface PublicExerciseItem {
+  id: string;
+  language: string;
+  level: CourseLevel;
+  type: ExerciseType;
+  title: string;
+  prompt: string;
+  context?: string;
+  options?: string[];
+  tokens?: string[];
+  matchingPairs?: { id: string; left: string; right: string }[];
+  matchingRightChoices?: string[];
+  points: number;
+}
+
+export interface ListeningQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface TranscriptLine {
+  speaker: string;
+  text: string;
+  romanization?: string;
+  translation: string;
+}
+
+export interface ListeningLesson {
+  id: string;
+  language: string;
+  level: CourseLevel;
+  title: string;
+  scenario: string;
+  durationSeconds: number;
+  audioFile: string;
+  audioNote: string;
+  transcript: TranscriptLine[];
+  questions: ListeningQuestion[];
+}
+
+export interface PublicListeningLesson {
+  id: string;
+  language: string;
+  level: CourseLevel;
+  title: string;
+  scenario: string;
+  durationSeconds: number;
