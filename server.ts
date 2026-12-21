@@ -154,3 +154,81 @@ async function startServer() {
       res.status(401).json({ error: 'Invalid email or password.' });
       return;
     }
+
+    const token = createSession(user.id);
+    res.json({
+      token,
+      workspace: buildWorkspacePayload(user),
+    });
+  });
+
+  app.post('/api/auth/logout', requireAuth, (req: AuthRequest, res) => {
+    if (req.rawToken) revokeSession(req.rawToken);
+    res.json({ ok: true });
+  });
+
+  app.get('/api/auth/me', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) {
+      res.status(401).json({ error: 'User not found.' });
+      return;
+    }
+    res.json({ user: sanitizeUser(user) });
+  });
+
+  // --- Full Workspace ---
+  app.get('/api/workspace', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) {
+      res.status(401).json({ error: 'User not found.' });
+      return;
+    }
+    res.json(buildWorkspacePayload(user));
+  });
+
+  // --- Courses & Lessons ---
+  app.post('/api/courses', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+
+    const language = cleanStr(req.body?.language, 40);
+    const title = cleanStr(req.body?.title, 90);
+    const nativeTitle = cleanStr(req.body?.nativeTitle, 90) || title;
+    const description = cleanStr(req.body?.description, 320);
+    const level = isValidLevel(req.body?.level) ? req.body.level : 'Beginner';
+    const estimatedHours = Math.max(1, Math.min(200, Number(req.body?.estimatedHours) || 10));
+    const rawObjectives = Array.isArray(req.body?.objectives) ? req.body.objectives : [];
+    const objectives = rawObjectives
+      .map((o: unknown) => cleanStr(o, 140))
+      .filter(Boolean)
+      .slice(0, 6);
+
+    if (!language || !title || !description) {
+      res.status(400).json({ error: 'Language, title, and description are required.' });
+      return;
+    }
+
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+    const course: Course = {
+      id: `course-u-${crypto.randomBytes(4).toString('hex')}`,
+      language,
+      languageCode: language.slice(0, 2).toUpperCase(),
+      title,
+      nativeTitle,
+      level,
+      description,
+      objectives: objectives.length > 0 ? objectives : [`Build practical ${language} fluency step by step`],
+      estimatedHours,
+      accent: 'coral',
+      imageKey: 'custom',
+      isCustom: true,
+      ownerId: user.id,
+    };
+    ws.customCourses.push(course);
+    if (!ws.enrolledCourseIds.includes(course.id)) {
+      ws.enrolledCourseIds.push(course.id);
+    }
+    commitStore();
+    res.status(201).json(buildWorkspacePayload(user));
+  });
+
