@@ -198,3 +198,69 @@ export function createInitialWorkspace(preferredLanguage: string): UserWorkspace
   const matchingCourse = SEED_COURSES.find((c) => c.language === preferredLanguage) ?? SEED_COURSES[0];
   const enrolledCourseIds = Array.from(new Set([matchingCourse.id, 'course-fr']));
   const today = todayISO();
+
+  return {
+    enrolledCourseIds,
+    completedLessonIds: [],
+    bookmarkedLessonIds: ['les-es-1'],
+    vocab: SEED_VOCAB.map((v) => ({ ...v })),
+    grammarStates: {},
+    plannedSessions: [
+      {
+        id: `plan-${crypto.randomBytes(4).toString('hex')}`,
+        title: `Review ${matchingCourse.language} greetings & café words`,
+        language: matchingCourse.language,
+        lessonId: SEED_LESSONS.find((l) => l.courseId === matchingCourse.id)?.id,
+        date: today,
+        timeSlot: '18:30',
+        durationMinutes: 15,
+        notes: 'Read aloud once, then review flashcards.',
+        completed: false,
+      },
+      {
+        id: `plan-${crypto.randomBytes(4).toString('hex')}`,
+        title: 'French bakery listening cadence practice',
+        language: 'French',
+        date: dateDaysAgoISO(-1),
+        timeSlot: '08:15',
+        durationMinutes: 10,
+        notes: 'Loop audio at 0.75× first, then answer comprehension prompt.',
+        completed: false,
+      },
+    ],
+    studyLogs: [],
+    exerciseAttempts: [],
+    listeningAttempts: [],
+    customCourses: [],
+    customLessons: [],
+  };
+}
+
+export function getOrCreateWorkspace(userId: string, preferredLanguage = 'Spanish'): UserWorkspaceData {
+  const store = getStore();
+  if (!store.workspaces[userId]) {
+    store.workspaces[userId] = createInitialWorkspace(preferredLanguage);
+    commitStore();
+  }
+  return store.workspaces[userId];
+}
+
+export function logStudyActivity(
+  ws: UserWorkspaceData,
+  category: StudyLogEntry['category'],
+  language: string,
+  minutes: number,
+  detail: string
+): void {
+  const safeMinutes = Math.max(1, Math.min(240, Math.round(minutes)));
+  ws.studyLogs.unshift({
+    id: `log-${crypto.randomBytes(4).toString('hex')}`,
+    date: todayISO(),
+    timestamp: new Date().toISOString(),
+    minutes: safeMinutes,
+    category,
+    language,
+    detail: detail.slice(0, 140),
+  });
+  if (ws.studyLogs.length > 500) {
+    ws.studyLogs = ws.studyLogs.slice(0, 500);
