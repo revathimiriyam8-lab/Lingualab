@@ -131,3 +131,70 @@ export function getStore(): StoreSchema {
 
 export function commitStore(): void {
   if (storeCache) {
+    saveStore(storeCache);
+  }
+}
+
+export function hashPassword(password: string, saltHex?: string): { hash: string; salt: string } {
+  const salt = saltHex ?? crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return { hash, salt };
+}
+
+export function verifyPassword(password: string, salt: string, storedHash: string): boolean {
+  const derived = crypto.scryptSync(password, salt, 64);
+  const expected = Buffer.from(storedHash, 'hex');
+  if (derived.length !== expected.length) return false;
+  return crypto.timingSafeEqual(derived, expected);
+}
+
+function hashToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+export function createSession(userId: string): string {
+  const store = getStore();
+  const now = Date.now();
+  store.sessions = store.sessions.filter((s) => Date.parse(s.expiresAt) > now);
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  store.sessions.push({
+    tokenHash: hashToken(rawToken),
+    userId,
+    expiresAt: new Date(now + SESSION_TTL_MS).toISOString(),
+  });
+  commitStore();
+  return rawToken;
+}
+
+export function revokeSession(rawToken: string): void {
+  const store = getStore();
+  const target = hashToken(rawToken);
+  store.sessions = store.sessions.filter((s) => s.tokenHash !== target);
+  commitStore();
+}
+
+export function getUserByToken(rawToken: string): StoredUser | null {
+  const store = getStore();
+  const target = hashToken(rawToken);
+  const now = Date.now();
+  const session = store.sessions.find((s) => s.tokenHash === target && Date.parse(s.expiresAt) > now);
+  if (!session) return null;
+  return store.users.find((u) => u.id === session.userId) ?? null;
+}
+
+export function sanitizeUser(user: StoredUser): UserProfile {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    preferredLanguage: user.preferredLanguage,
+    dailyGoalMinutes: user.dailyGoalMinutes,
+    theme: user.theme,
+    createdAt: user.createdAt,
+  };
+}
+
+export function createInitialWorkspace(preferredLanguage: string): UserWorkspaceData {
+  const matchingCourse = SEED_COURSES.find((c) => c.language === preferredLanguage) ?? SEED_COURSES[0];
+  const enrolledCourseIds = Array.from(new Set([matchingCourse.id, 'course-fr']));
+  const today = todayISO();
