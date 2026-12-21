@@ -137,3 +137,72 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ note }),
     }),
+
+  submitGrammarPractice: (id: string, practiceId: string, selectedIndex: number) =>
+    request<{ correct: boolean; correctIndex: number; explanation: string; workspace: WorkspacePayload }>(
+      `/api/grammar/${encodeURIComponent(id)}/practice`,
+      { method: 'POST', body: JSON.stringify({ practiceId, selectedIndex }) }
+    ),
+
+  submitExercise: (
+    id: string,
+    payload: {
+      selectedIndex?: number;
+      textAnswer?: string;
+      orderedTokens?: string[];
+      matches?: Record<string, string>;
+    }
+  ) =>
+    request<{
+      attempt: WorkspacePayload['exerciseAttempts'][number];
+      correct: boolean;
+      expectedAnswer: string;
+      explanation: string;
+      workspace: WorkspacePayload;
+    }>(`/api/exercises/${encodeURIComponent(id)}/submit`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  submitListening: (id: string, answers: Record<string, number>) =>
+    request<{
+      correctCount: number;
+      totalQuestions: number;
+      scorePercent: number;
+      results: { questionId: string; correct: boolean; correctIndex: number; explanation: string }[];
+      workspace: WorkspacePayload;
+    }>(`/api/listening/${encodeURIComponent(id)}/submit`, {
+      method: 'POST',
+      body: JSON.stringify({ answers }),
+    }),
+
+  addPlannedSession: (body: {
+    title: string;
+    language: string;
+    lessonId?: string;
+    date: string;
+    timeSlot: string;
+    durationMinutes: number;
+    notes?: string;
+  }) => request<WorkspacePayload>('/api/planner/sessions', { method: 'POST', body: JSON.stringify(body) }),
+
+  togglePlannedSession: (id: string, completed: boolean) =>
+    request<WorkspacePayload>(`/api/planner/sessions/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ completed }),
+    }),
+
+  deletePlannedSession: (id: string) =>
+    request<WorkspacePayload>(`/api/planner/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  logStudy: (body: { minutes: number; language: string; category: string; detail: string }) =>
+    request<WorkspacePayload>('/api/planner/log-study', { method: 'POST', body: JSON.stringify(body) }),
+
+  updateSettings: (body: Partial<{ name: string; preferredLanguage: string; dailyGoalMinutes: number; theme: ThemeMode }>) =>
+    request<WorkspacePayload>('/api/settings', { method: 'PATCH', body: JSON.stringify(body) }),
+
+  exportProgress: () => request<Record<string, unknown>>('/api/export'),
+
+  importProgress: (payload: unknown) =>
+    request<WorkspacePayload>('/api/import', { method: 'POST', body: JSON.stringify(payload) }),
+};
