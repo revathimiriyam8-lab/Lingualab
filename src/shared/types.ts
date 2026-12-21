@@ -189,3 +189,66 @@ export interface PublicListeningLesson {
   title: string;
   scenario: string;
   durationSeconds: number;
+  audioFile: string;
+  audioNote: string;
+  transcript: TranscriptLine[];
+  questions: { id: string; question: string; options: string[] }[];
+}
+
+export interface PronunciationCard {
+  id: string;
+  language: string;
+  level: CourseLevel;
+  word: string;
+  translation: string;
+  ipa: string;
+  syllables: string[];
+  stressedIndex: number;
+  focusSound: string;
+  mouthTip: string;
+  commonPitfall: string;
+  practicePhrase: string;
+  phraseTranslation: string;
+}
+
+export interface PlannedSession {
+  id: string;
+  title: string;
+  language: string;
+  lessonId?: string;
+  date: string; // YYYY-MM-DD
+  timeSlot: string;
+  durationMinutes: number;
+  notes?: string;
+  completed: boolean;
+}
+
+export interface StudyLogEntry {
+  id: string;
+  date: string; // YYYY-MM-DD
+  timestamp: string;
+  minutes: number;
+  category: 'lesson' | 'vocabulary' | 'grammar' | 'exercise' | 'listening' | 'pronunciation' | 'review';
+  language: string;
+  detail: string;
+}
+
+export interface ExerciseAttempt {
+  id: string;
+  exerciseId: string;
+  exerciseTitle: string;
+  exerciseType: ExerciseType;
+  language: string;
+  correct: boolean;
+  score: number;
+  maxScore: number;
+  submittedAnswer: string;
+  feedback: string;
+  timestamp: string;
+}
+
+export interface ListeningAttempt {
+  id: string;
+  listeningId: string;
+  title: string;
+  language: string;
