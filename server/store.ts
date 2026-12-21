@@ -331,3 +331,69 @@ function computeStats(user: StoredUser, ws: UserWorkspaceData, allCourses: Cours
     const langCourseIds = new Set(allCourses.filter((c) => c.language === language).map((c) => c.id));
     const langLessons = allLessons.filter((l) => langCourseIds.has(l.courseId));
     const completedLessons = langLessons.filter((l) => ws.completedLessonIds.includes(l.id)).length;
+    const masteredVocab = ws.vocab.filter((v) => v.language === language && v.status === 'mastered').length;
+    return {
+      language,
+      completedLessons,
+      totalLessons: langLessons.length,
+      masteredVocab,
+    };
+  });
+
+  return {
+    streakDays: computeStreakDays(ws.studyLogs),
+    todayMinutes,
+    totalStudyMinutes,
+    completedLessonsCount: ws.completedLessonIds.length,
+    totalLessonsCount: allLessons.length,
+    masteredVocabCount: ws.vocab.filter((v) => v.status === 'mastered').length,
+    learningVocabCount: ws.vocab.filter((v) => v.status === 'learning').length,
+    difficultVocabCount: ws.vocab.filter((v) => v.status === 'difficult').length,
+    totalVocabCount: ws.vocab.length,
+    quizAveragePercent,
+    attemptsCount: quizPercentages.length,
+    weeklySeries,
+    monthlySeries,
+    languageBreakdown,
+  };
+}
+
+function deterministicShuffle(items: string[], seed: string): string[] {
+  const arr = [...items];
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  for (let i = arr.length - 1; i > 0; i--) {
+    hash = (hash * 1664525 + 1013904223) >>> 0;
+    const j = hash % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+export function buildPublicExercises(): PublicExerciseItem[] {
+  return SEED_EXERCISES.map((ex) => ({
+    id: ex.id,
+    language: ex.language,
+    level: ex.level,
+    type: ex.type,
+    title: ex.title,
+    prompt: ex.prompt,
+    context: ex.context,
+    options: ex.options,
+    tokens: ex.tokens ? deterministicShuffle(ex.tokens, ex.id) : undefined,
+    matchingPairs: ex.matchingPairs?.map((p) => ({ id: p.id, left: p.left, right: '' })),
+    matchingRightChoices: ex.matchingPairs
+      ? deterministicShuffle(
+          ex.matchingPairs.map((p) => p.right),
+          `${ex.id}-r`
+        )
+      : undefined,
+    points: ex.points,
+  }));
+}
+
+export function buildPublicListening(): PublicListeningLesson[] {
+  return SEED_LISTENING.map((l) => ({
+    id: l.id,
