@@ -465,3 +465,81 @@ async function startServer() {
     commitStore();
     res.json(buildWorkspacePayload(user));
   });
+
+  app.post('/api/grammar/:id/practice', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+    const topic = SEED_GRAMMAR.find((g) => g.id === req.params.id);
+    if (!topic) return void res.status(404).json({ error: 'Grammar topic not found.' });
+    const practiceItem = topic.practice.find((p) => p.id === req.body?.practiceId);
+    if (!practiceItem) return void res.status(404).json({ error: 'Practice item not found.' });
+
+    const selectedIndex = Number(req.body?.selectedIndex);
+    const correct = selectedIndex === practiceItem.correctIndex;
+    const current = ws.grammarStates[topic.id] ?? { bookmarked: false, note: '', practiceCorrect: 0, practiceTotal: 0 };
+    current.practiceTotal += 1;
+    if (correct) current.practiceCorrect += 1;
+    ws.grammarStates[topic.id] = current;
+    logStudyActivity(ws, 'grammar', topic.language, 3, `Practiced grammar: ${topic.title}`);
+    commitStore();
+
+    res.json({
+      correct,
+      correctIndex: practiceItem.correctIndex,
+      explanation: practiceItem.explanation,
+      workspace: buildWorkspacePayload(user),
+    });
+  });
+
+  // --- Interactive Exercises (Server-side scoring!) ---
+  app.post('/api/exercises/:id/submit', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+    const ex = SEED_EXERCISES.find((item) => item.id === req.params.id);
+    if (!ex) return void res.status(404).json({ error: 'Exercise not found.' });
+
+    let correct = false;
+    let submittedDisplay = '';
+    let expectedDisplay = '';
+
+    if (ex.type === 'multiple_choice' || ex.type === 'sentence_completion') {
+      const idx = Number(req.body?.selectedIndex);
+      correct = Number.isInteger(idx) && idx === ex.correctIndex;
+      submittedDisplay = ex.options?.[idx] ?? '(no choice)';
+      expectedDisplay = ex.options?.[ex.correctIndex ?? 0] ?? '';
+    } else if (ex.type === 'fill_blank' || ex.type === 'translation') {
+      const ans = cleanStr(req.body?.textAnswer, 200);
+      const norm = normalizeText(ans);
+      const accepted = Array.isArray(ex.correctAnswer)
+        ? ex.correctAnswer.map(normalizeText)
+        : [normalizeText(ex.correctAnswer)];
+      correct = norm.length > 0 && accepted.includes(norm);
+      submittedDisplay = ans || '(blank)';
+      expectedDisplay = Array.isArray(ex.correctAnswer) ? ex.correctAnswer[0] : (ex.correctAnswer ?? '');
+    } else if (ex.type === 'word_order') {
+      const order: string[] = Array.isArray(req.body?.orderedTokens)
+        ? req.body.orderedTokens.map((t: unknown) => cleanStr(t, 60)).filter(Boolean)
+        : [];
+      const joined = normalizeText(order.join(' '));
+      const target = normalizeText(typeof ex.correctAnswer === 'string' ? ex.correctAnswer : '');
+      correct = joined.length > 0 && joined === target;
+      submittedDisplay = order.join(' ') || '(empty)';
+      expectedDisplay = typeof ex.correctAnswer === 'string' ? ex.correctAnswer : '';
+    } else if (ex.type === 'matching' && ex.matchingPairs) {
+      const userMap = (req.body?.matches && typeof req.body.matches === 'object') ? req.body.matches as Record<string, string> : {};
+      let matchedCount = 0;
+      for (const pair of ex.matchingPairs) {
+        if (userMap[pair.id] === pair.right) matchedCount++;
+      }
+      correct = matchedCount === ex.matchingPairs.length;
+      submittedDisplay = `${matchedCount}/${ex.matchingPairs.length} pairs matched`;
+      expectedDisplay = ex.matchingPairs.map((p) => `${p.left} = ${p.right}`).join(', ');
+    }
+
+    const score = correct ? ex.points : 0;
+    const attempt = {
+      id: `att-${crypto.randomBytes(4).toString('hex')}`,
+      exerciseId: ex.id,
+      exerciseTitle: ex.title,
