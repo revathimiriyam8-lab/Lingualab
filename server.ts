@@ -777,3 +777,80 @@ async function startServer() {
           word: cleanStr(v.word, 100),
           phonetic: cleanStr(v.phonetic, 80) || undefined,
           translation: cleanStr(v.translation, 120),
+          definition: cleanStr(v.definition, 280),
+          exampleSentence: cleanStr(v.exampleSentence, 260),
+          exampleTranslation: cleanStr(v.exampleTranslation, 260),
+          partOfSpeech: cleanStr(v.partOfSpeech, 40) || 'noun',
+          topic: cleanStr(v.topic, 50) || 'Imported',
+          difficulty: isValidLevel(v.difficulty) ? v.difficulty : 'Beginner',
+          status: VALID_VOCAB_STATUSES.includes(v.status as VocabStatus) ? (v.status as VocabStatus) : 'new',
+          reviewCount: Math.max(0, Math.min(10000, Number(v.reviewCount) || 0)),
+          createdAt: typeof v.createdAt === 'string' ? v.createdAt : new Date().toISOString(),
+        }));
+    }
+    if (d.grammarStates && typeof d.grammarStates === 'object') {
+      const nextStates: typeof ws.grammarStates = {};
+      for (const [k, raw] of Object.entries(d.grammarStates as Record<string, unknown>).slice(0, 100)) {
+        if (raw && typeof raw === 'object') {
+          const obj = raw as Record<string, unknown>;
+          nextStates[cleanStr(k, 60)] = {
+            bookmarked: Boolean(obj.bookmarked),
+            note: cleanStr(obj.note, 1500),
+            practiceCorrect: Math.max(0, Number(obj.practiceCorrect) || 0),
+            practiceTotal: Math.max(0, Number(obj.practiceTotal) || 0),
+          };
+        }
+      }
+      ws.grammarStates = nextStates;
+    }
+    if (payload.profile && typeof payload.profile === 'object') {
+      const p = payload.profile as Record<string, unknown>;
+      if (typeof p.preferredLanguage === 'string' && p.preferredLanguage.trim()) {
+        user.preferredLanguage = cleanStr(p.preferredLanguage, 40);
+      }
+      if (typeof p.dailyGoalMinutes === 'number' && p.dailyGoalMinutes >= 5 && p.dailyGoalMinutes <= 240) {
+        user.dailyGoalMinutes = Math.round(p.dailyGoalMinutes);
+      }
+      if (isValidTheme(p.theme)) {
+        user.theme = p.theme;
+      }
+    }
+
+    commitStore();
+    res.json(buildWorkspacePayload(user));
+  });
+
+  // Fallback 404 for unknown API paths
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
+  // Serve Vite dev middleware in development or built dist in production
+  if (process.env.NODE_ENV === 'production') {
+    const distPath = path.resolve(process.cwd(), 'dist');
+    app.use(express.static(distPath));
+    app.get('*', (_req, res) => {
+      const indexFile = path.join(distPath, 'index.html');
+      if (fs.existsSync(indexFile)) {
+        res.sendFile(indexFile);
+      } else {
+        res.status(404).send('Build output missing.');
+      }
+    });
+  } else {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`LinguaLab server running on http://localhost:${PORT}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start LinguaLab server:', err);
+  process.exit(1);
+});
