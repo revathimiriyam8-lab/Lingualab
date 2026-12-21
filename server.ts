@@ -232,3 +232,81 @@ async function startServer() {
     res.status(201).json(buildWorkspacePayload(user));
   });
 
+  app.post('/api/courses/:id/enroll', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+    const courseId = cleanStr(req.params.id, 60);
+    const exists = [...SEED_COURSES, ...ws.customCourses].some((c) => c.id === courseId);
+    if (!exists) {
+      res.status(404).json({ error: 'Course not found.' });
+      return;
+    }
+    if (ws.enrolledCourseIds.includes(courseId)) {
+      ws.enrolledCourseIds = ws.enrolledCourseIds.filter((id) => id !== courseId);
+    } else {
+      ws.enrolledCourseIds.push(courseId);
+    }
+    commitStore();
+    res.json(buildWorkspacePayload(user));
+  });
+
+  app.delete('/api/courses/:id', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+    const courseId = cleanStr(req.params.id, 60);
+    const idx = ws.customCourses.findIndex((c) => c.id === courseId && c.ownerId === user.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Only custom courses you created can be deleted.' });
+      return;
+    }
+    ws.customCourses.splice(idx, 1);
+    ws.customLessons = ws.customLessons.filter((l) => l.courseId !== courseId);
+    ws.enrolledCourseIds = ws.enrolledCourseIds.filter((id) => id !== courseId);
+    commitStore();
+    res.json(buildWorkspacePayload(user));
+  });
+
+  app.post('/api/courses/:courseId/lessons', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+    const courseId = cleanStr(req.params.courseId, 60);
+    const course = [...SEED_COURSES, ...ws.customCourses].find((c) => c.id === courseId);
+    if (!course) {
+      res.status(404).json({ error: 'Course not found.' });
+      return;
+    }
+    const title = cleanStr(req.body?.title, 100);
+    const unitTitle = cleanStr(req.body?.unitTitle, 80) || 'Custom Unit';
+    const summary = cleanStr(req.body?.summary, 280);
+    const body = cleanStr(req.body?.body, 1500);
+    const example = cleanStr(req.body?.example, 300);
+    const translation = cleanStr(req.body?.translation, 300);
+    const type: LessonType = VALID_LESSON_TYPES.includes(req.body?.type) ? req.body.type : 'vocabulary';
+    const durationMinutes = Math.max(5, Math.min(90, Number(req.body?.durationMinutes) || 12));
+
+    if (!title || !summary || !body) {
+      res.status(400).json({ error: 'Lesson title, summary, and content are required.' });
+      return;
+    }
+
+    const existingLessons = [...SEED_LESSONS, ...ws.customLessons].filter((l) => l.courseId === courseId);
+    const lesson: Lesson = {
+      id: `les-u-${crypto.randomBytes(4).toString('hex')}`,
+      courseId,
+      unitNumber: Math.max(1, Number(req.body?.unitNumber) || 1),
+      unitTitle,
+      order: existingLessons.length + 1,
+      title,
+      type,
+      durationMinutes,
+      summary,
+      objectives: [cleanStr(req.body?.objective, 140) || `Complete ${title}`],
+      sections: [
+        {
+          heading: 'Lesson Notes',
+          body,
+          example: example || undefined,
+          translation: translation || undefined,
