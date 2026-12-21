@@ -252,3 +252,66 @@ export interface ListeningAttempt {
   listeningId: string;
   title: string;
   language: string;
+  correctCount: number;
+  totalQuestions: number;
+  scorePercent: number;
+  timestamp: string;
+}
+
+export interface UserGrammarState {
+  bookmarked: boolean;
+  note: string;
+  practiceCorrect: number;
+  practiceTotal: number;
+}
+
+export interface WorkspaceStats {
+  streakDays: number;
+  todayMinutes: number;
+  totalStudyMinutes: number;
+  completedLessonsCount: number;
+  totalLessonsCount: number;
+  masteredVocabCount: number;
+  learningVocabCount: number;
+  difficultVocabCount: number;
+  totalVocabCount: number;
+  quizAveragePercent: number;
+  attemptsCount: number;
+  weeklySeries: { date: string; label: string; minutes: number; goal: number }[];
+  monthlySeries: { label: string; minutes: number }[];
+  languageBreakdown: { language: string; completedLessons: number; totalLessons: number; masteredVocab: number }[];
+}
+
+export interface WorkspacePayload {
+  user: UserProfile;
+  courses: Course[];
+  enrolledCourseIds: string[];
+  lessons: Lesson[];
+  completedLessonIds: string[];
+  bookmarkedLessonIds: string[];
+  vocab: VocabItem[];
+  grammarTopics: GrammarTopic[];
+  grammarStates: Record<string, UserGrammarState>;
+  exercises: PublicExerciseItem[];
+  listeningLessons: PublicListeningLesson[];
+  pronunciationCards: PronunciationCard[];
+  plannedSessions: PlannedSession[];
+  studyLogs: StudyLogEntry[];
+  exerciseAttempts: ExerciseAttempt[];
+  listeningAttempts: ListeningAttempt[];
+  stats: WorkspaceStats;
+}
+
+export interface PublicCatalog {
+  courses: Course[];
+  counts: {
+    languages: number;
+    lessons: number;
+    vocabWords: number;
+    grammarTopics: number;
+    exercises: number;
+    listeningTracks: number;
+    pronunciationCards: number;
+  };
+  sampleWords: { language: string; word: string; phonetic: string; translation: string }[];
+}
