@@ -397,3 +397,69 @@ export function buildPublicExercises(): PublicExerciseItem[] {
 export function buildPublicListening(): PublicListeningLesson[] {
   return SEED_LISTENING.map((l) => ({
     id: l.id,
+    language: l.language,
+    level: l.level,
+    title: l.title,
+    scenario: l.scenario,
+    durationSeconds: l.durationSeconds,
+    audioFile: l.audioFile,
+    audioNote: l.audioNote,
+    transcript: l.transcript,
+    questions: l.questions.map((q) => ({ id: q.id, question: q.question, options: q.options })),
+  }));
+}
+
+export function buildWorkspacePayload(user: StoredUser): WorkspacePayload {
+  const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+  const allCourses = [...SEED_COURSES, ...ws.customCourses];
+  const allLessons = [...SEED_LESSONS, ...ws.customLessons];
+
+  return {
+    user: sanitizeUser(user),
+    courses: allCourses,
+    enrolledCourseIds: ws.enrolledCourseIds,
+    lessons: allLessons,
+    completedLessonIds: ws.completedLessonIds,
+    bookmarkedLessonIds: ws.bookmarkedLessonIds,
+    vocab: ws.vocab,
+    grammarTopics: SEED_GRAMMAR,
+    grammarStates: ws.grammarStates,
+    exercises: buildPublicExercises(),
+    listeningLessons: buildPublicListening(),
+    pronunciationCards: SEED_PRONUNCIATION,
+    plannedSessions: ws.plannedSessions,
+    studyLogs: ws.studyLogs.slice(0, 80),
+    exerciseAttempts: ws.exerciseAttempts.slice(0, 50),
+    listeningAttempts: ws.listeningAttempts.slice(0, 30),
+    stats: computeStats(user, ws, allCourses, allLessons),
+  };
+}
+
+export function buildPublicCatalog(): PublicCatalog {
+  return {
+    courses: SEED_COURSES,
+    counts: {
+      languages: SEED_COURSES.length,
+      lessons: SEED_LESSONS.length,
+      vocabWords: SEED_VOCAB.length,
+      grammarTopics: SEED_GRAMMAR.length,
+      exercises: SEED_EXERCISES.length,
+      listeningTracks: SEED_LISTENING.length,
+      pronunciationCards: SEED_PRONUNCIATION.length,
+    },
+    sampleWords: [
+      { language: 'Spanish', word: 'sobremesa', phonetic: 'so-bre-ME-sa', translation: 'after-meal conversation' },
+      { language: 'French', word: 'flâner', phonetic: 'flah-NAY', translation: 'to stroll leisurely' },
+      { language: 'Japanese', word: '木漏れ日', phonetic: 'komorebi', translation: 'sunlight through leaves' },
+      { language: 'Hindi', word: 'नमस्ते', phonetic: 'namaste', translation: 'warm respectful greeting' },
+    ],
+  };
+}
+
+export function isValidLevel(value: unknown): value is CourseLevel {
+  return value === 'Beginner' || value === 'Intermediate' || value === 'Advanced';
+}
+
+export function isValidTheme(value: unknown): value is ThemeMode {
+  return value === 'light' || value === 'dark';
+}
