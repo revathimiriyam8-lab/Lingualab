@@ -388,3 +388,80 @@ async function startServer() {
       isCustom: true,
       createdAt: new Date().toISOString(),
     };
+    ws.vocab.unshift(newItem);
+    logStudyActivity(ws, 'vocabulary', language, 2, `Added word: ${word}`);
+    commitStore();
+    res.status(201).json(buildWorkspacePayload(user));
+  });
+
+  app.patch('/api/vocab/:id', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+    const item = ws.vocab.find((v) => v.id === req.params.id);
+    if (!item) {
+      res.status(404).json({ error: 'Vocabulary word not found.' });
+      return;
+    }
+    if (VALID_VOCAB_STATUSES.includes(req.body?.status)) {
+      item.status = req.body.status as VocabStatus;
+      item.reviewCount += 1;
+      item.lastReviewedAt = new Date().toISOString();
+      if (req.body?.fromFlashcard) {
+        logStudyActivity(ws, 'review', item.language, 1, `Reviewed "${item.word}" → ${item.status}`);
+      }
+    }
+    if (typeof req.body?.word === 'string' && req.body.word.trim()) item.word = cleanStr(req.body.word, 100);
+    if (typeof req.body?.translation === 'string' && req.body.translation.trim()) item.translation = cleanStr(req.body.translation, 120);
+    if (typeof req.body?.definition === 'string') item.definition = cleanStr(req.body.definition, 280);
+    if (typeof req.body?.phonetic === 'string') item.phonetic = cleanStr(req.body.phonetic, 80);
+    if (typeof req.body?.exampleSentence === 'string') item.exampleSentence = cleanStr(req.body.exampleSentence, 260);
+    if (typeof req.body?.exampleTranslation === 'string') item.exampleTranslation = cleanStr(req.body.exampleTranslation, 260);
+    if (typeof req.body?.topic === 'string' && req.body.topic.trim()) item.topic = cleanStr(req.body.topic, 50);
+    if (typeof req.body?.partOfSpeech === 'string' && req.body.partOfSpeech.trim()) item.partOfSpeech = cleanStr(req.body.partOfSpeech, 40);
+    if (isValidLevel(req.body?.difficulty)) item.difficulty = req.body.difficulty;
+
+    commitStore();
+    res.json(buildWorkspacePayload(user));
+  });
+
+  app.delete('/api/vocab/:id', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+    const before = ws.vocab.length;
+    ws.vocab = ws.vocab.filter((v) => v.id !== req.params.id);
+    if (ws.vocab.length === before) {
+      res.status(404).json({ error: 'Word not found.' });
+      return;
+    }
+    commitStore();
+    res.json(buildWorkspacePayload(user));
+  });
+
+  // --- Grammar Studio ---
+  app.post('/api/grammar/:id/bookmark', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+    const topic = SEED_GRAMMAR.find((g) => g.id === req.params.id);
+    if (!topic) return void res.status(404).json({ error: 'Grammar topic not found.' });
+    const current = ws.grammarStates[topic.id] ?? { bookmarked: false, note: '', practiceCorrect: 0, practiceTotal: 0 };
+    current.bookmarked = !current.bookmarked;
+    ws.grammarStates[topic.id] = current;
+    commitStore();
+    res.json(buildWorkspacePayload(user));
+  });
+
+  app.patch('/api/grammar/:id/note', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+    const topic = SEED_GRAMMAR.find((g) => g.id === req.params.id);
+    if (!topic) return void res.status(404).json({ error: 'Grammar topic not found.' });
+    const current = ws.grammarStates[topic.id] ?? { bookmarked: false, note: '', practiceCorrect: 0, practiceTotal: 0 };
+    current.note = cleanStr(req.body?.note, 1500);
+    ws.grammarStates[topic.id] = current;
+    commitStore();
+    res.json(buildWorkspacePayload(user));
+  });
