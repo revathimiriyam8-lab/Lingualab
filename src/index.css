@@ -1,0 +1,37 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-coral: #E8644C;
+  --color-coral-dark: #CF523C;
+  --color-coral-soft: #FCECE8;
+
+  --color-mint: #268D6D;
+  --color-mint-dark: #1E7358;
+  --color-mint-soft: #E5F4EE;
+
+  --color-cream: #FAF7F2;
+  --color-sand: #F2ECE3;
+  --color-sand-border: #E4DCD0;
+
+  --color-charcoal: #1F2421;
+  --color-charcoal-soft: #2B312D;
+  --color-ink-muted: #58615C;
+
+  --color-ochre: #B9771E;
+  --color-ochre-soft: #FBF1DF;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #FAF7F2;
+    color: #1F2421;
+  }
+
+  html.dark {
