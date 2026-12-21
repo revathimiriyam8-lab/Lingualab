@@ -35,3 +35,40 @@
   }
 
   html.dark {
+    background-color: #161917;
+    color: #F2EFE9;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #FAF7F2;
+    color: #1F2421;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark body {
+    background-color: #161917;
+    color: #F2EFE9;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #E8644C;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
