@@ -264,3 +264,70 @@ export function logStudyActivity(
   });
   if (ws.studyLogs.length > 500) {
     ws.studyLogs = ws.studyLogs.slice(0, 500);
+  }
+}
+
+function computeStreakDays(logs: StudyLogEntry[]): number {
+  const activeDates = new Set(logs.map((l) => l.date));
+  if (activeDates.size === 0) return 0;
+  let streak = 0;
+  const startOffset = activeDates.has(todayISO()) ? 0 : activeDates.has(dateDaysAgoISO(1)) ? 1 : -1;
+  if (startOffset === -1) return 0;
+  for (let i = startOffset; i < 365; i++) {
+    if (activeDates.has(dateDaysAgoISO(i))) {
+      streak++;
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+function computeStats(user: StoredUser, ws: UserWorkspaceData, allCourses: Course[], allLessons: Lesson[]): WorkspaceStats {
+  const today = todayISO();
+  const todayMinutes = ws.studyLogs
+    .filter((l) => l.date === today)
+    .reduce((acc, l) => acc + l.minutes, 0);
+  const totalStudyMinutes = ws.studyLogs.reduce((acc, l) => acc + l.minutes, 0);
+
+  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const weeklySeries: WorkspaceStats['weeklySeries'] = [];
+  for (let i = 6; i >= 0; i--) {
+    const dateStr = dateDaysAgoISO(i);
+    const d = new Date(`${dateStr}T00:00:00Z`);
+    const mins = ws.studyLogs.filter((l) => l.date === dateStr).reduce((acc, l) => acc + l.minutes, 0);
+    weeklySeries.push({
+      date: dateStr,
+      label: dayNames[d.getUTCDay()],
+      minutes: mins,
+      goal: user.dailyGoalMinutes,
+    });
+  }
+
+  const monthlySeries: WorkspaceStats['monthlySeries'] = [];
+  for (let w = 3; w >= 0; w--) {
+    let mins = 0;
+    for (let d = w * 7; d < (w + 1) * 7; d++) {
+      const dateStr = dateDaysAgoISO(d);
+      mins += ws.studyLogs.filter((l) => l.date === dateStr).reduce((acc, l) => acc + l.minutes, 0);
+    }
+    monthlySeries.push({
+      label: w === 0 ? 'This wk' : `${w}w ago`,
+      minutes: mins,
+    });
+  }
+
+  const quizPercentages: number[] = [
+    ...ws.exerciseAttempts.map((a) => (a.maxScore > 0 ? (a.score / a.maxScore) * 100 : 0)),
+    ...ws.listeningAttempts.map((a) => a.scorePercent),
+  ];
+  const quizAveragePercent =
+    quizPercentages.length > 0
+      ? Math.round(quizPercentages.reduce((a, b) => a + b, 0) / quizPercentages.length)
+      : 0;
+
+  const languages = Array.from(new Set(allCourses.map((c) => c.language)));
+  const languageBreakdown = languages.map((language) => {
+    const langCourseIds = new Set(allCourses.filter((c) => c.language === language).map((c) => c.id));
+    const langLessons = allLessons.filter((l) => langCourseIds.has(l.courseId));
+    const completedLessons = langLessons.filter((l) => ws.completedLessonIds.includes(l.id)).length;
