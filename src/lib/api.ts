@@ -68,3 +68,72 @@ export const api = {
 
   deleteCourse: (courseId: string) =>
     request<WorkspacePayload>(`/api/courses/${encodeURIComponent(courseId)}`, { method: 'DELETE' }),
+
+  createLesson: (
+    courseId: string,
+    body: {
+      title: string;
+      unitTitle: string;
+      type: string;
+      durationMinutes: number;
+      summary: string;
+      body: string;
+      example?: string;
+      translation?: string;
+      objective?: string;
+      keyTakeaway?: string;
+    }
+  ) =>
+    request<WorkspacePayload>(`/api/courses/${encodeURIComponent(courseId)}/lessons`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  toggleLessonComplete: (lessonId: string) =>
+    request<WorkspacePayload>(`/api/lessons/${encodeURIComponent(lessonId)}/complete`, { method: 'POST' }),
+
+  toggleLessonBookmark: (lessonId: string) =>
+    request<WorkspacePayload>(`/api/lessons/${encodeURIComponent(lessonId)}/bookmark`, { method: 'POST' }),
+
+  addVocab: (body: {
+    language: string;
+    word: string;
+    phonetic?: string;
+    translation: string;
+    definition: string;
+    exampleSentence: string;
+    exampleTranslation: string;
+    partOfSpeech: string;
+    topic: string;
+    difficulty: CourseLevel;
+    status: VocabStatus;
+  }) => request<WorkspacePayload>('/api/vocab', { method: 'POST', body: JSON.stringify(body) }),
+
+  updateVocab: (
+    id: string,
+    body: Partial<{
+      word: string;
+      phonetic: string;
+      translation: string;
+      definition: string;
+      exampleSentence: string;
+      exampleTranslation: string;
+      partOfSpeech: string;
+      topic: string;
+      difficulty: CourseLevel;
+      status: VocabStatus;
+      fromFlashcard: boolean;
+    }>
+  ) => request<WorkspacePayload>(`/api/vocab/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(body) }),
+
+  deleteVocab: (id: string) =>
+    request<WorkspacePayload>(`/api/vocab/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  toggleGrammarBookmark: (id: string) =>
+    request<WorkspacePayload>(`/api/grammar/${encodeURIComponent(id)}/bookmark`, { method: 'POST' }),
+
+  saveGrammarNote: (id: string, note: string) =>
+    request<WorkspacePayload>(`/api/grammar/${encodeURIComponent(id)}/note`, {
+      method: 'PATCH',
+      body: JSON.stringify({ note }),
+    }),
