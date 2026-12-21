@@ -62,3 +62,66 @@ export interface Lesson {
 
 export interface VocabItem {
   id: string;
+  language: string;
+  word: string;
+  phonetic?: string;
+  translation: string;
+  definition: string;
+  exampleSentence: string;
+  exampleTranslation: string;
+  partOfSpeech: string;
+  topic: string;
+  difficulty: CourseLevel;
+  status: VocabStatus;
+  reviewCount: number;
+  lastReviewedAt?: string;
+  isCustom?: boolean;
+  createdAt: string;
+}
+
+export interface GrammarExample {
+  sentence: string;
+  translation: string;
+  highlight: string;
+}
+
+export interface GrammarMistake {
+  wrong: string;
+  right: string;
+  reason: string;
+}
+
+export interface GrammarPracticeItem {
+  id: string;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface GrammarTopic {
+  id: string;
+  language: string;
+  level: CourseLevel;
+  title: string;
+  summary: string;
+  explanation: string;
+  formula?: string;
+  examples: GrammarExample[];
+  commonMistakes: GrammarMistake[];
+  practice: GrammarPracticeItem[];
+}
+
+export interface MatchingPair {
+  id: string;
+  left: string;
+  right: string;
+}
+
+export interface ExerciseItem {
+  id: string;
+  language: string;
+  level: CourseLevel;
+  type: ExerciseType;
+  title: string;
+  prompt: string;
