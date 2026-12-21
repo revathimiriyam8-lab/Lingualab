@@ -76,3 +76,81 @@ function requireAuth(req: AuthRequest, res: Response, next: NextFunction): void 
 function getAuthenticatedUser(req: AuthRequest) {
   const store = getStore();
   return store.users.find((u) => u.id === req.userId) ?? null;
+}
+
+async function startServer() {
+  const app = express();
+  const PORT = Number(process.env.PORT) || 3000;
+
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '1mb' }));
+
+  // Public catalog for landing page
+  app.get('/api/public/catalog', (_req, res) => {
+    res.json(buildPublicCatalog());
+  });
+
+  // --- Auth routes ---
+  app.post('/api/auth/register', (req, res) => {
+    const name = cleanStr(req.body?.name, 80);
+    const email = cleanStr(req.body?.email, 120).toLowerCase();
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const preferredLanguage = cleanStr(req.body?.preferredLanguage, 40) || 'Spanish';
+
+    if (name.length < 2) {
+      res.status(400).json({ error: 'Please enter your name (at least 2 characters).' });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({ error: 'Please enter a valid email address.' });
+      return;
+    }
+    if (password.length < 6 || password.length > 128) {
+      res.status(400).json({ error: 'Password must be between 6 and 128 characters.' });
+      return;
+    }
+
+    const store = getStore();
+    if (store.users.some((u) => u.email === email)) {
+      res.status(409).json({ error: 'An account with that email already exists. Please log in.' });
+      return;
+    }
+
+    const { hash, salt } = hashPassword(password);
+    const newUser = {
+      id: `usr-${crypto.randomBytes(6).toString('hex')}`,
+      name,
+      email,
+      passwordHash: hash,
+      passwordSalt: salt,
+      preferredLanguage,
+      dailyGoalMinutes: 20,
+      theme: 'light' as const,
+      createdAt: new Date().toISOString(),
+    };
+    store.users.push(newUser);
+    store.workspaces[newUser.id] = createInitialWorkspace(preferredLanguage);
+    commitStore();
+
+    const token = createSession(newUser.id);
+    res.status(201).json({
+      token,
+      workspace: buildWorkspacePayload(newUser),
+    });
+  });
+
+  app.post('/api/auth/login', (req, res) => {
+    const email = cleanStr(req.body?.email, 120).toLowerCase();
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+
+    if (!email || !password) {
+      res.status(400).json({ error: 'Please enter both email and password.' });
+      return;
+    }
+
+    const store = getStore();
+    const user = store.users.find((u) => u.email === email);
+    if (!user || !verifyPassword(password, user.passwordSalt, user.passwordHash)) {
+      res.status(401).json({ error: 'Invalid email or password.' });
+      return;
+    }
