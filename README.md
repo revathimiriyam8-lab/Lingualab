@@ -47,3 +47,52 @@ No database, external translation API, AI service, or API keys are required.
    ```
 
 2. Run the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open `http://localhost:3000` (or set `PORT` to use a different port, e.g. `PORT=3005`).
+
+3. Optional scripts:
+
+   ```bash
+   npm run build   # Build the frontend into dist/
+   npm run lint    # Run TypeScript type checking (tsc --noEmit)
+   ```
+
+## Project Structure
+
+```text
+lingualab/
+├── server.ts
+├── server/
+│   ├── seedData.ts
+│   └── store.ts
+├── src/
+│   ├── App.tsx
+│   ├── main.tsx
+│   ├── index.css
+│   ├── assets/images/
+│   ├── components/
+│   ├── lib/
+│   └── shared/
+├── public/audio/
+├── data/
+│   └── lingualab-store.json
+├── index.html
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+└── README.md
+```
+
+## Learning Experience
+
+The platform provides self-paced lessons, vocabulary practice, grammar exercises, interactive quizzes, and learning analytics using locally managed educational content.
+
+Automatic speech recognition, AI tutoring, and external translation services are not required.
+
+## Project Goal
+
+To create an interactive language learning environment that demonstrates educational content management, quiz development, personalized learning progress, and browser-based learning tools.
