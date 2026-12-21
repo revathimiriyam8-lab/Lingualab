@@ -621,3 +621,81 @@ async function startServer() {
     const user = getAuthenticatedUser(req);
     if (!user) return void res.status(401).json({ error: 'Unauthorized' });
     const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+
+    const title = cleanStr(req.body?.title, 100);
+    const language = cleanStr(req.body?.language, 40) || user.preferredLanguage;
+    const date = cleanStr(req.body?.date, 10);
+    const timeSlot = cleanStr(req.body?.timeSlot, 10) || '18:00';
+    const durationMinutes = Math.max(5, Math.min(180, Number(req.body?.durationMinutes) || 15));
+
+    if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      res.status(400).json({ error: 'Please provide a session title and valid date.' });
+      return;
+    }
+
+    ws.plannedSessions.push({
+      id: `plan-${crypto.randomBytes(4).toString('hex')}`,
+      title,
+      language,
+      lessonId: cleanStr(req.body?.lessonId, 60) || undefined,
+      date,
+      timeSlot,
+      durationMinutes,
+      notes: cleanStr(req.body?.notes, 240) || undefined,
+      completed: false,
+    });
+    ws.plannedSessions.sort((a, b) => `${a.date}${a.timeSlot}`.localeCompare(`${b.date}${b.timeSlot}`));
+    commitStore();
+    res.status(201).json(buildWorkspacePayload(user));
+  });
+
+  app.patch('/api/planner/sessions/:id', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+    const item = ws.plannedSessions.find((s) => s.id === req.params.id);
+    if (!item) return void res.status(404).json({ error: 'Planned session not found.' });
+
+    if (typeof req.body?.completed === 'boolean') {
+      const wasCompleted = item.completed;
+      item.completed = req.body.completed;
+      if (!wasCompleted && item.completed) {
+        logStudyActivity(ws, 'review', item.language, item.durationMinutes, `Planned session done: ${item.title}`);
+      }
+    }
+    commitStore();
+    res.json(buildWorkspacePayload(user));
+  });
+
+  app.delete('/api/planner/sessions/:id', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+    ws.plannedSessions = ws.plannedSessions.filter((s) => s.id !== req.params.id);
+    commitStore();
+    res.json(buildWorkspacePayload(user));
+  });
+
+  app.post('/api/planner/log-study', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+
+    const minutes = Math.max(1, Math.min(240, Number(req.body?.minutes) || 10));
+    const language = cleanStr(req.body?.language, 40) || user.preferredLanguage;
+    const detail = cleanStr(req.body?.detail, 120) || 'Self-paced study session';
+    const rawCat = req.body?.category;
+    const category = VALID_CATEGORIES.includes(rawCat) ? rawCat : 'review';
+
+    logStudyActivity(ws, category, language, minutes, detail);
+    commitStore();
+    res.status(201).json(buildWorkspacePayload(user));
+  });
+
+  // --- Settings & Export / Import ---
+  app.patch('/api/settings', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+
+    if (typeof req.body?.name === 'string' && cleanStr(req.body.name, 80).length >= 2) {
+      user.name = cleanStr(req.body.name, 80);
