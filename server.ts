@@ -310,3 +310,81 @@ async function startServer() {
           body,
           example: example || undefined,
           translation: translation || undefined,
+        },
+      ],
+      keyTakeaway: cleanStr(req.body?.keyTakeaway, 220) || summary,
+      isCustom: true,
+      ownerId: user.id,
+    };
+    ws.customLessons.push(lesson);
+    commitStore();
+    res.status(201).json(buildWorkspacePayload(user));
+  });
+
+  app.post('/api/lessons/:id/complete', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+    const lessonId = cleanStr(req.params.id, 60);
+    const lesson = [...SEED_LESSONS, ...ws.customLessons].find((l) => l.id === lessonId);
+    if (!lesson) {
+      res.status(404).json({ error: 'Lesson not found.' });
+      return;
+    }
+    const course = [...SEED_COURSES, ...ws.customCourses].find((c) => c.id === lesson.courseId);
+    if (ws.completedLessonIds.includes(lessonId)) {
+      ws.completedLessonIds = ws.completedLessonIds.filter((id) => id !== lessonId);
+    } else {
+      ws.completedLessonIds.push(lessonId);
+      logStudyActivity(ws, 'lesson', course?.language ?? 'General', lesson.durationMinutes, `Completed: ${lesson.title}`);
+    }
+    commitStore();
+    res.json(buildWorkspacePayload(user));
+  });
+
+  app.post('/api/lessons/:id/bookmark', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+    const lessonId = cleanStr(req.params.id, 60);
+    if (ws.bookmarkedLessonIds.includes(lessonId)) {
+      ws.bookmarkedLessonIds = ws.bookmarkedLessonIds.filter((id) => id !== lessonId);
+    } else {
+      ws.bookmarkedLessonIds.push(lessonId);
+    }
+    commitStore();
+    res.json(buildWorkspacePayload(user));
+  });
+
+  // --- Vocabulary Studio ---
+  app.post('/api/vocab', requireAuth, (req: AuthRequest, res) => {
+    const user = getAuthenticatedUser(req);
+    if (!user) return void res.status(401).json({ error: 'Unauthorized' });
+    const ws = getOrCreateWorkspace(user.id, user.preferredLanguage);
+
+    const language = cleanStr(req.body?.language, 40);
+    const word = cleanStr(req.body?.word, 100);
+    const translation = cleanStr(req.body?.translation, 120);
+    const definition = cleanStr(req.body?.definition, 280);
+    if (!language || !word || !translation) {
+      res.status(400).json({ error: 'Language, word, and translation are required.' });
+      return;
+    }
+
+    const newItem = {
+      id: `voc-u-${crypto.randomBytes(4).toString('hex')}`,
+      language,
+      word,
+      phonetic: cleanStr(req.body?.phonetic, 80) || undefined,
+      translation,
+      definition: definition || translation,
+      exampleSentence: cleanStr(req.body?.exampleSentence, 260),
+      exampleTranslation: cleanStr(req.body?.exampleTranslation, 260),
+      partOfSpeech: cleanStr(req.body?.partOfSpeech, 40) || 'noun',
+      topic: cleanStr(req.body?.topic, 50) || 'Daily Life',
+      difficulty: isValidLevel(req.body?.difficulty) ? req.body.difficulty : 'Beginner',
+      status: VALID_VOCAB_STATUSES.includes(req.body?.status) ? (req.body.status as VocabStatus) : 'new',
+      reviewCount: 0,
+      isCustom: true,
+      createdAt: new Date().toISOString(),
+    };
