@@ -325,3 +325,68 @@ export function CoursesView({ workspace, selectedCourseId, onSelectCourse, onUpd
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <button
+                      type="button"
+                      onClick={async () => {
+                        const ws = await api.toggleLessonBookmark(activeLesson.id);
+                        onUpdateWorkspace(ws);
+                      }}
+                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
+                        workspace.bookmarkedLessonIds.includes(activeLesson.id)
+                          ? 'border-[#E8644C] bg-[#FCECE8] text-[#B83E29] dark:bg-[#38231F] dark:text-[#F7A99A]'
+                          : 'border-[#DCD3C6] hover:bg-[#F2ECE3] dark:border-[#3A403C] dark:hover:bg-[#262B28]'
+                      }`}
+                    >
+                      <Bookmark className="h-3.5 w-3.5" />
+                      {workspace.bookmarkedLessonIds.includes(activeLesson.id) ? 'Saved' : 'Bookmark'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const ws = await api.toggleLessonComplete(activeLesson.id);
+                        onUpdateWorkspace(ws);
+                      }}
+                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                        workspace.completedLessonIds.includes(activeLesson.id)
+                          ? 'bg-[#268D6D] text-white hover:bg-[#1E7358]'
+                          : 'bg-[#E8644C] text-white hover:bg-[#CF523C]'
+                      }`}
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      {workspace.completedLessonIds.includes(activeLesson.id) ? 'Completed' : 'Mark complete'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-6 space-y-6">
+                  <div>
+                    <h4 className="text-sm font-semibold">Objectives</h4>
+                    <ul className="mt-2 space-y-1 text-sm text-[#4C544F] dark:text-[#C9CECA]">
+                      {activeLesson.objectives.map((o) => (
+                        <li key={o} className="flex items-start gap-2">
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#268D6D]" aria-hidden="true" />
+                          <span>{o}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {activeLesson.sections.map((sec) => (
+                    <section key={sec.heading} className="space-y-2.5 border-t border-[#EDE6DA] pt-5 dark:border-[#2C322E]">
+                      <h4 className="text-lg font-semibold">{sec.heading}</h4>
+                      <p className="max-w-[68ch] text-sm leading-relaxed text-[#4C544F] dark:text-[#C9CECA]">
+                        {sec.body}
+                      </p>
+                      {sec.example && (
+                        <div className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] p-4 dark:border-[#303632] dark:bg-[#161917]">
+                          <p className="font-display text-base font-medium text-[#1F2421] dark:text-[#F2EFE9]">
+                            {sec.example}
+                          </p>
+                          {sec.translation && (
+                            <p className="mt-1 text-sm text-[#58615C] dark:text-[#AEB5B0]">{sec.translation}</p>
+                          )}
+                        </div>
+                      )}
+                    </section>
+                  ))}
+
+                  <div className="rounded-lg bg-[#E5F4EE] p-4 text-sm text-[#1A5945] dark:bg-[#1D3029] dark:text-[#A8DFCA]">
