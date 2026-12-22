@@ -1095,3 +1095,94 @@ export const SEED_LISTENING: ListeningLesson[] = [
   },
   {
     id: 'lis-de-directions',
+    language: 'German',
+    level: 'Intermediate',
+    title: 'Finding the Hauptbahnhof',
+    scenario: 'Follow stressed syllable peaks in polite German street directions.',
+    durationSeconds: 6,
+    audioFile: '/audio/de_directions_cadence.wav',
+    audioNote: 'Offline cadence guide mirroring German stress-timed peaks.',
+    transcript: [
+      {
+        speaker: 'Lukas',
+        text: 'Entschuldigung, wie komme ich zum Bahnhof?',
+        translation: 'Excuse me, how do I get to the train station?',
+      },
+      {
+        speaker: 'Passant',
+        text: 'Gehen Sie geradeaus und dann an der Ampel rechts.',
+        translation: 'Go straight ahead and then right at the traffic light.',
+      },
+    ],
+    questions: [
+      {
+        id: 'lq-de-1',
+        question: 'Where should Lukas turn right?',
+        options: ['At the bridge', 'At the traffic light', 'At the park gate'],
+        correctIndex: 1,
+        explanation: '"An der Ampel rechts" means "right at the traffic light."',
+      },
+    ],
+  },
+  {
+    id: 'lis-hi-market',
+    language: 'Hindi',
+    level: 'Beginner',
+    title: 'At the Neighborhood Fruit Stall',
+    scenario: 'Hear the rising pitch rhythm of a polite market price question.',
+    durationSeconds: 5,
+    audioFile: '/audio/hi_market_cadence.wav',
+    audioNote: 'Offline cadence audio illustrating phrase grouping and question melody.',
+    transcript: [
+      {
+        speaker: 'Asha',
+        text: 'नमस्ते! इस सेब का क्या दाम है?',
+        romanization: 'Namaste! Is seb kā kyā dām hai?',
+        translation: 'Hello! What is the price of these apples?',
+      },
+      {
+        speaker: 'Vendor',
+        text: 'यह ताज़ा सेब सौ रुपये किलो है।',
+        romanization: 'Yah tāzā seb sau rupaye kilo hai.',
+        translation: 'These fresh apples are one hundred rupees per kilo.',
+      },
+    ],
+    questions: [
+      {
+        id: 'lq-hi-1',
+        question: 'How much are the apples per kilo?',
+        options: ['Fifty rupees', 'One hundred rupees', 'Two hundred rupees'],
+        correctIndex: 1,
+        explanation: '"Sau rupaye kilo" means one hundred rupees per kilo.',
+      },
+    ],
+  },
+  {
+    id: 'lis-en-meeting',
+    language: 'English',
+    level: 'Advanced',
+    title: 'Weekly Studio Standup Opener',
+    scenario: 'Listen to clear phrase chunking and relaxed pacing for opening a team check-in.',
+    durationSeconds: 5,
+    audioFile: '/audio/en_meeting_cadence.wav',
+    audioNote: 'Offline phrase-stress audio guide showing natural pauses between thought groups.',
+    transcript: [
+      {
+        speaker: 'Lead',
+        text: 'Good morning everyone, let’s walk through today’s agenda and flag any blockers early.',
+        translation: 'Concise opener framing priorities and inviting early input.',
+      },
+    ],
+    questions: [
+      {
+        id: 'lq-en-1',
+        question: 'What does the speaker ask the team to surface early?',
+        options: ['Vacation plans', 'Any blockers', 'Catering preferences'],
+        correctIndex: 1,
+        explanation: 'The speaker invites the team to "flag any blockers early."',
+      },
+    ],
+  },
+];
+
+export const SEED_PRONUNCIATION: PronunciationCard[] = [
