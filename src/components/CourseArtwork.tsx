@@ -41,3 +41,45 @@ export function CourseArtwork({ course, className = 'aspect-[4/3] w-full' }: Cou
       </div>
     );
   }
+
+  // Intentional bespoke editorial SVG/CSS typographic plates for German, Hindi, English, and custom courses
+  const paletteMap: Record<Course['imageKey'], { bg: string; ink: string; accent: string; glyph: string }> = {
+    german: { bg: '#252B28', ink: '#FAF7F2', accent: '#E8644C', glyph: 'Aa' },
+    hindi: { bg: '#F4E5D2', ink: '#1F2421', accent: '#B9771E', glyph: 'अ' },
+    english: { bg: '#E7F1EC', ink: '#1F2421', accent: '#268D6D', glyph: '&' },
+    custom: { bg: '#FCECE8', ink: '#1F2421', accent: '#E8644C', glyph: course.languageCode.slice(0, 2) },
+    spanish: { bg: '#FCECE8', ink: '#1F2421', accent: '#E8644C', glyph: 'ñ' },
+    french: { bg: '#E7F1EC', ink: '#1F2421', accent: '#268D6D', glyph: 'é' },
+    japanese: { bg: '#252B28', ink: '#FAF7F2', accent: '#268D6D', glyph: '語' },
+  };
+  const pal = paletteMap[course.imageKey];
+
+  return (
+    <div
+      className={`relative flex flex-col justify-between overflow-hidden p-5 ${className}`}
+      style={{ backgroundColor: pal.bg, color: pal.ink }}
+    >
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-8 -top-8 h-44 w-44 opacity-20"
+        viewBox="0 0 180 180"
+        fill="none"
+      >
+        <circle cx="90" cy="90" r="68" stroke={pal.accent} strokeWidth="2" />
+        <circle cx="90" cy="90" r="44" stroke={pal.accent} strokeWidth="1.5" strokeDasharray="6 6" />
+        <line x1="20" y1="90" x2="160" y2="90" stroke={pal.accent} strokeWidth="1" />
+        <line x1="90" y1="20" x2="90" y2="160" stroke={pal.accent} strokeWidth="1" />
+      </svg>
+      <span className="font-mono text-xs tracking-wide opacity-75">{course.languageCode}</span>
+      <div className="relative z-10 flex items-end justify-between gap-3">
+        <span className="font-display text-lg font-semibold leading-tight">{course.nativeTitle}</span>
+        <span
+          className="font-display text-5xl font-bold leading-none select-none"
+          style={{ color: pal.accent }}
+        >
+          {pal.glyph}
+        </span>
+      </div>
+    </div>
+  );
+}
