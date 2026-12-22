@@ -64,3 +64,68 @@ export function AnalyticsView({ workspace }: AnalyticsViewProps) {
                       {day.minutes > 0 ? day.minutes : ''}
                     </text>
                     <text x={x + 17} y="162" textAnchor="middle" fontSize="11" className="fill-[#58615C] dark:fill-[#AEB5B0]">
+                      {day.label}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-[#E4DCD0] bg-white p-6 dark:border-[#2C322E] dark:bg-[#1E2220]">
+          <h2 className="text-lg font-semibold">Monthly trend (4 weeks)</h2>
+          <div className="mt-5 h-48">
+            <svg viewBox="0 0 400 175" className="h-full w-full" role="img" aria-label="Monthly study trend chart">
+              {(() => {
+                const pts = stats.monthlySeries.map((m, idx) => {
+                  const x = 45 + idx * 102;
+                  const y = 138 - (m.minutes / maxMonthly) * 112;
+                  return { ...m, x, y };
+                });
+                const polyline = pts.map((p) => `${p.x},${p.y}`).join(' ');
+                return (
+                  <g>
+                    <polyline
+                      points={polyline}
+                      fill="none"
+                      stroke="#268D6D"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    {pts.map((p) => (
+                      <g key={p.label}>
+                        <circle cx={p.x} cy={p.y} r="5" fill="#E8644C" />
+                        <text x={p.x} y={p.y - 12} textAnchor="middle" fontSize="10" className="fill-[#58615C] font-mono dark:fill-[#AEB5B0]">
+                          {p.minutes}m
+                        </text>
+                        <text x={p.x} y="162" textAnchor="middle" fontSize="11" className="fill-[#58615C] dark:fill-[#AEB5B0]">
+                          {p.label}
+                        </text>
+                      </g>
+                    ))}
+                  </g>
+                );
+              })()}
+            </svg>
+          </div>
+        </section>
+      </div>
+
+      {/* Vocabulary Mastery Breakdown */}
+      <section className="rounded-xl border border-[#E4DCD0] bg-white p-6 dark:border-[#2C322E] dark:bg-[#1E2220]">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-semibold">Vocabulary mastery distribution</h2>
+          <span className="font-mono text-xs tabular-nums text-[#58615C] dark:text-[#98A09B]">
+            {stats.totalVocabCount} total words
+          </span>
+        </div>
+        <div className="mt-4 flex h-4 w-full overflow-hidden rounded-full bg-[#F2ECE3] dark:bg-[#2C322E]">
+          <div style={{ width: `${masteredPct}%` }} className="bg-[#268D6D]" />
+          <div style={{ width: `${learningPct}%` }} className="bg-[#B9771E]" />
+          <div style={{ width: `${difficultPct}%` }} className="bg-[#E8644C]" />
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+          <p><span className="font-mono font-semibold tabular-nums text-[#268D6D]">{stats.masteredVocabCount}</span> mastered</p>
+          <p><span className="font-mono font-semibold tabular-nums text-[#B9771E]">{stats.learningVocabCount}</span> learning</p>
