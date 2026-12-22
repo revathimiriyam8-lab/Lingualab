@@ -136,3 +136,72 @@ export function AuthModal({ initialMode, onClose, onSuccess }: AuthModalProps) {
 
           <div>
             <label htmlFor="auth-password" className="block text-sm font-medium">
+              Password
+            </label>
+            <div className="relative mt-1.5">
+              <input
+                id="auth-password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                minLength={6}
+                autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="At least 6 characters"
+                className="w-full rounded-lg border border-[#E4DCD0] bg-white py-2.5 pl-3.5 pr-11 text-sm text-[#1F2421] placeholder:text-[#8E9691] focus:border-[#E8644C] focus:outline-none dark:border-[#373D39] dark:bg-[#161917] dark:text-[#F2EFE9]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#58615C] hover:text-[#1F2421] dark:text-[#AEB5B0]"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          {mode === 'register' && (
+            <div>
+              <label htmlFor="auth-lang" className="block text-sm font-medium">
+                Starting focus language
+              </label>
+              <select
+                id="auth-lang"
+                value={preferredLanguage}
+                onChange={(e) => setPreferredLanguage(e.target.value)}
+                className="mt-1.5 w-full rounded-lg border border-[#E4DCD0] bg-white px-3.5 py-2.5 text-sm text-[#1F2421] focus:border-[#E8644C] focus:outline-none dark:border-[#373D39] dark:bg-[#161917] dark:text-[#F2EFE9]"
+              >
+                {LANGUAGES.map((lang) => (
+                  <option key={lang} value={lang}>
+                    {lang}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {error && (
+            <p role="alert" className="rounded-lg border border-[#E8644C]/40 bg-[#FCECE8] px-3.5 py-2.5 text-sm text-[#9D2E1A] dark:bg-[#3A221D] dark:text-[#F8B4A7]">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-lg bg-[#E8644C] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#CF523C] disabled:opacity-60"
+          >
+            {loading
+              ? mode === 'register'
+                ? 'Creating workspace...'
+                : 'Signing in...'
+              : mode === 'register'
+                ? 'Get Started'
+                : 'Log In'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
