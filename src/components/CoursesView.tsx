@@ -129,3 +129,68 @@ export function CoursesView({ workspace, selectedCourseId, onSelectCourse, onUpd
                   ? 'border border-[#268D6D] text-[#268D6D] hover:bg-[#E5F4EE] dark:text-[#4BB894] dark:hover:bg-[#1E312A]'
                   : 'bg-[#E8644C] text-white hover:bg-[#CF523C]'
               }`}
+            >
+              {isEnrolled ? 'Enrolled' : 'Enroll in course'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowNewLesson((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#DCD3C6] px-3.5 py-2 text-sm font-medium hover:bg-[#F2ECE3] dark:border-[#3A403C] dark:hover:bg-[#262B28]"
+            >
+              <Plus className="h-4 w-4" />
+              Add lesson
+            </button>
+            {selectedCourse.isCustom && (
+              <button
+                type="button"
+                onClick={async () => {
+                  const ws = await api.deleteCourse(selectedCourse.id);
+                  onUpdateWorkspace(ws);
+                  onSelectCourse(null);
+                }}
+                aria-label="Delete custom course"
+                className="rounded-lg border border-[#E4DCD0] p-2 text-[#B83E29] hover:bg-[#FCECE8] dark:border-[#3A403C] dark:hover:bg-[#3A221D]"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Course overview strip */}
+        <div className="grid overflow-hidden rounded-xl border border-[#E4DCD0] bg-white md:grid-cols-12 dark:border-[#2C322E] dark:bg-[#1E2220]">
+          <div className="md:col-span-4">
+            <CourseArtwork course={selectedCourse} className="h-full min-h-[180px] w-full" />
+          </div>
+          <div className="p-6 md:col-span-8">
+            <p className="text-xs font-medium text-[#58615C] dark:text-[#98A09B]">
+              {selectedCourse.language} · {selectedCourse.level} · {selectedCourse.estimatedHours} hours
+            </p>
+            <h2 className="mt-1 text-2xl font-bold">{selectedCourse.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#58615C] dark:text-[#AEB5B0]">
+              {selectedCourse.description}
+            </p>
+            <ul className="mt-4 space-y-1 text-sm text-[#3F4742] dark:text-[#CED3CF]">
+              {selectedCourse.objectives.map((obj) => (
+                <li key={obj} className="flex items-start gap-2">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#268D6D]" />
+                  <span>{obj}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {showNewLesson && (
+          <form
+            onSubmit={handleCreateLesson}
+            className="space-y-4 rounded-xl border border-[#E4DCD0] bg-white p-6 dark:border-[#2C322E] dark:bg-[#1E2220]"
+          >
+            <h3 className="text-lg font-semibold">Add custom lesson</h3>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <input
+                required
+                value={lTitle}
+                onChange={(e) => setLTitle(e.target.value)}
+                placeholder="Lesson title"
+                className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
