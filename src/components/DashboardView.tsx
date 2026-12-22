@@ -120,3 +120,63 @@ export function DashboardView({ workspace, onNavigate, onOpenCourse }: Dashboard
             {stats.masteredVocabCount}
             <span className="text-sm font-normal text-[#757D78] dark:text-[#8E9691]"> / {stats.totalVocabCount}</span>
           </p>
+        </div>
+        <div>
+          <p className="text-xs font-medium text-[#58615C] dark:text-[#98A09B]">Quiz average</p>
+          <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums">
+            {stats.attemptsCount > 0 ? `${stats.quizAveragePercent}%` : '—'}
+          </p>
+          <p className="mt-0.5 text-xs text-[#757D78] tabular-nums dark:text-[#8E9691]">
+            {stats.attemptsCount} scored {stats.attemptsCount === 1 ? 'attempt' : 'attempts'}
+          </p>
+        </div>
+        <div>
+          <p className="text-xs font-medium text-[#58615C] dark:text-[#98A09B]">Total study time</p>
+          <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums">{stats.totalStudyMinutes} min</p>
+        </div>
+      </div>
+
+      {/* Weekly Progress Chart + Continue Learning */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <section className="rounded-xl border border-[#E4DCD0] bg-white p-6 lg:col-span-7 dark:border-[#2C322E] dark:bg-[#1E2220]">
+          <div className="flex items-baseline justify-between gap-4">
+            <h3 className="text-lg font-semibold">Weekly study progress</h3>
+            <span className="font-mono text-xs tabular-nums text-[#58615C] dark:text-[#98A09B]">
+              Target {user.dailyGoalMinutes} min/day
+            </span>
+          </div>
+
+          <div className="mt-6 h-48">
+            <svg viewBox="0 0 420 175" className="h-full w-full" role="img" aria-label="Weekly study minutes bar chart">
+              {/* Target reference line */}
+              {(() => {
+                const targetY = 140 - (user.dailyGoalMinutes / maxBar) * 120;
+                return (
+                  <g>
+                    <line
+                      x1="0"
+                      x2="420"
+                      y1={targetY}
+                      y2={targetY}
+                      stroke="#268D6D"
+                      strokeWidth="1"
+                      strokeDasharray="4 4"
+                      opacity="0.7"
+                    />
+                  </g>
+                );
+              })()}
+              {stats.weeklySeries.map((day, idx) => {
+                const barW = 36;
+                const gap = 24;
+                const x = 12 + idx * (barW + gap);
+                const h = Math.max(day.minutes > 0 ? 6 : 2, (day.minutes / maxBar) * 120);
+                const y = 140 - h;
+                const hitGoal = day.minutes >= user.dailyGoalMinutes;
+                return (
+                  <g key={day.date}>
+                    <rect
+                      x={x}
+                      y={y}
+                      width={barW}
+                      height={h}
