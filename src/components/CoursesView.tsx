@@ -455,3 +455,68 @@ export function CoursesView({ workspace, selectedCourseId, onSelectCourse, onUpd
 
       {showNewCourse && (
         <form
+          onSubmit={handleCreateCourse}
+          className="space-y-4 rounded-xl border border-[#E4DCD0] bg-white p-6 dark:border-[#2C322E] dark:bg-[#1E2220]"
+        >
+          <h3 className="text-lg font-semibold">Create custom language course</h3>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <input
+              required
+              value={cLang}
+              onChange={(e) => setCLang(e.target.value)}
+              placeholder="Language (e.g., Italian)"
+              className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+            />
+            <input
+              required
+              value={cTitle}
+              onChange={(e) => setCTitle(e.target.value)}
+              placeholder="Course title"
+              className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+            />
+            <input
+              value={cNative}
+              onChange={(e) => setCNative(e.target.value)}
+              placeholder="Native subtitle (optional)"
+              className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+            />
+            <div className="flex gap-2">
+              <select
+                value={cLevel}
+                onChange={(e) => setCLevel(e.target.value as CourseLevel)}
+                className="flex-1 rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+              >
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+              <input
+                type="number"
+                min={1}
+                max={200}
+                value={cHours}
+                onChange={(e) => setCHours(Number(e.target.value))}
+                className="w-20 rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 font-mono text-sm tabular-nums dark:border-[#373D39] dark:bg-[#161917]"
+              />
+            </div>
+          </div>
+          <textarea
+            required
+            rows={2}
+            value={cDesc}
+            onChange={(e) => setCDesc(e.target.value)}
+            placeholder="Course description"
+            className="w-full rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+          />
+          <textarea
+            rows={2}
+            value={cObj}
+            onChange={(e) => setCObj(e.target.value)}
+            placeholder="Learning objectives (one per line)"
+            className="w-full rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+          />
+          {error && <p className="text-sm text-[#B83E29]">{error}</p>}
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setShowNewCourse(false)} className="rounded-lg border border-[#DCD3C6] px-4 py-2 text-sm dark:border-[#3A403C]">
+              Cancel
+            </button>
