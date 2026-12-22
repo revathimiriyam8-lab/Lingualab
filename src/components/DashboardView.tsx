@@ -180,3 +180,64 @@ export function DashboardView({ workspace, onNavigate, onOpenCourse }: Dashboard
                       y={y}
                       width={barW}
                       height={h}
+                      rx="6"
+                      fill={hitGoal ? '#268D6D' : day.minutes > 0 ? '#E8644C' : '#E4DCD0'}
+                      className={day.minutes === 0 ? 'dark:fill-[#2E3430]' : ''}
+                    />
+                    <text
+                      x={x + barW / 2}
+                      y={y - 6}
+                      textAnchor="middle"
+                      fontSize="10"
+                      className="fill-[#58615C] font-mono dark:fill-[#AEB5B0]"
+                    >
+                      {day.minutes > 0 ? `${day.minutes}` : ''}
+                    </text>
+                    <text
+                      x={x + barW / 2}
+                      y="162"
+                      textAnchor="middle"
+                      fontSize="11"
+                      className="fill-[#58615C] dark:fill-[#AEB5B0]"
+                    >
+                      {day.label}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-[#E4DCD0] bg-white p-6 lg:col-span-5 dark:border-[#2C322E] dark:bg-[#1E2220]">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-lg font-semibold">Up next</h3>
+            <button
+              type="button"
+              onClick={() => onNavigate('planner')}
+              className="text-xs font-medium text-[#E8644C] hover:underline"
+            >
+              Open planner
+            </button>
+          </div>
+
+          {upcomingSessions.length > 0 ? (
+            <ul className="mt-4 divide-y divide-[#EDE6DA] dark:divide-[#2C322E]">
+              {upcomingSessions.map((session) => (
+                <li key={session.id} className="py-3 first:pt-1">
+                  <p className="text-sm font-medium">{session.title}</p>
+                  <p className="mt-0.5 text-xs text-[#58615C] tabular-nums dark:text-[#98A09B]">
+                    {session.date} · {session.timeSlot} · {session.durationMinutes} min · {session.language}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 text-sm text-[#58615C] dark:text-[#AEB5B0]">
+              No upcoming sessions scheduled. Add a lesson slot in the Study Planner.
+            </p>
+          )}
+
+          {nextCourse && nextLesson && (
+            <div className="mt-5 border-t border-[#EDE6DA] pt-4 dark:border-[#2C322E]">
+              <p className="text-xs font-medium text-[#58615C] dark:text-[#98A09B]">Bookmarked & active</p>
