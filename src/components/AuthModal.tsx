@@ -67,3 +67,72 @@ export function AuthModal({ initialMode, onClose, onSuccess }: AuthModalProps) {
             <X className="h-5 w-5" />
           </button>
         </div>
+
+        <div className="mt-6 flex rounded-lg bg-[#F2ECE3] p-1 dark:bg-[#262B28]">
+          <button
+            type="button"
+            onClick={() => {
+              setMode('register');
+              setError(null);
+            }}
+            className={`flex-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+              mode === 'register'
+                ? 'bg-white text-[#1F2421] shadow-sm dark:bg-[#161917] dark:text-[#F2EFE9]'
+                : 'text-[#58615C] hover:text-[#1F2421] dark:text-[#AEB5B0]'
+            }`}
+          >
+            Create account
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode('login');
+              setError(null);
+            }}
+            className={`flex-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+              mode === 'login'
+                ? 'bg-white text-[#1F2421] shadow-sm dark:bg-[#161917] dark:text-[#F2EFE9]'
+                : 'text-[#58615C] hover:text-[#1F2421] dark:text-[#AEB5B0]'
+            }`}
+          >
+            Log in
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          {mode === 'register' && (
+            <div>
+              <label htmlFor="auth-name" className="block text-sm font-medium">
+                Full name
+              </label>
+              <input
+                id="auth-name"
+                type="text"
+                required
+                minLength={2}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Priya Nair"
+                className="mt-1.5 w-full rounded-lg border border-[#E4DCD0] bg-white px-3.5 py-2.5 text-sm text-[#1F2421] placeholder:text-[#8E9691] focus:border-[#E8644C] focus:outline-none dark:border-[#373D39] dark:bg-[#161917] dark:text-[#F2EFE9]"
+              />
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="auth-email" className="block text-sm font-medium">
+              Email address
+            </label>
+            <input
+              id="auth-email"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="mt-1.5 w-full rounded-lg border border-[#E4DCD0] bg-white px-3.5 py-2.5 text-sm text-[#1F2421] placeholder:text-[#8E9691] focus:border-[#E8644C] focus:outline-none dark:border-[#373D39] dark:bg-[#161917] dark:text-[#F2EFE9]"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="auth-password" className="block text-sm font-medium">
