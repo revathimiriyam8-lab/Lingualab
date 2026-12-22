@@ -390,3 +390,68 @@ export function CoursesView({ workspace, selectedCourseId, onSelectCourse, onUpd
                   ))}
 
                   <div className="rounded-lg bg-[#E5F4EE] p-4 text-sm text-[#1A5945] dark:bg-[#1D3029] dark:text-[#A8DFCA]">
+                    <span className="font-semibold">Key takeaway: </span>
+                    {activeLesson.keyTakeaway}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <p className="text-sm text-[#58615C] dark:text-[#AEB5B0]">Select a lesson from the path to start reading.</p>
+            )}
+          </article>
+        </div>
+      </div>
+    );
+  }
+
+  const filtered = workspace.courses.filter((c) => {
+    if (levelFilter !== 'All' && c.level !== levelFilter) return false;
+    if (onlyEnrolled && !workspace.enrolledCourseIds.includes(c.id)) return false;
+    return true;
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 rounded-lg bg-[#F2ECE3] p-1 dark:bg-[#232825]">
+            {LEVELS.map((lvl) => (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => setLevelFilter(lvl)}
+                className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  levelFilter === lvl
+                    ? 'bg-white text-[#1F2421] shadow-sm dark:bg-[#161917] dark:text-[#F2EFE9]'
+                    : 'text-[#58615C] hover:text-[#1F2421] dark:text-[#AEB5B0]'
+                }`}
+              >
+                {lvl}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setOnlyEnrolled((v) => !v)}
+            className={`whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+              onlyEnrolled
+                ? 'border-[#268D6D] bg-[#E5F4EE] text-[#1D6B52] dark:bg-[#1D3029] dark:text-[#A8DFCA]'
+                : 'border-[#DCD3C6] text-[#58615C] hover:bg-[#F2ECE3] dark:border-[#3A403C] dark:text-[#AEB5B0]'
+            }`}
+          >
+            Enrolled only
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowNewCourse((v) => !v)}
+          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#E8644C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#CF523C]"
+        >
+          <Plus className="h-4 w-4" />
+          New course
+        </button>
+      </div>
+
+      {showNewCourse && (
+        <form
