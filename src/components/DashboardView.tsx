@@ -59,3 +59,64 @@ export function DashboardView({ workspace, onNavigate, onOpenCourse }: Dashboard
             <button
               type="button"
               onClick={() => onNavigate('vocabulary')}
+              className="whitespace-nowrap rounded-lg border border-[#DCD3C6] px-4 py-2 text-sm font-medium text-[#1F2421] transition-colors hover:bg-[#F2ECE3] dark:border-[#383F3B] dark:text-[#F2EFE9] dark:hover:bg-[#272C29]"
+            >
+              Review flashcards
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-5 md:col-span-4 md:justify-end">
+          <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
+            <svg className="h-24 w-24 -rotate-90" viewBox="0 0 96 96">
+              <circle
+                cx="48"
+                cy="48"
+                r={radius}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="8"
+                className="text-[#F2ECE3] dark:text-[#2D332F]"
+              />
+              <circle
+                cx="48"
+                cy="48"
+                r={radius}
+                fill="none"
+                stroke={goalPct >= 100 ? '#268D6D' : '#E8644C'}
+                strokeWidth="8"
+                strokeLinecap="round"
+                strokeDasharray={circumference}
+                strokeDashoffset={strokeOffset}
+              />
+            </svg>
+            <span className="absolute font-mono text-lg font-semibold tabular-nums">{goalPct}%</span>
+          </div>
+          <div>
+            <p className="text-sm font-semibold">Daily Goal</p>
+            <p className="mt-0.5 font-mono text-sm tabular-nums text-[#58615C] dark:text-[#AEB5B0]">
+              {stats.todayMinutes} / {user.dailyGoalMinutes} min
+            </p>
+            <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#E8644C]">
+              <Flame className="h-3.5 w-3.5" />
+              <span className="tabular-nums">{stats.streakDays} day streak</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Flat 4-metric overview strip */}
+      <div className="grid grid-cols-2 gap-6 border-y border-[#E4DCD0] py-6 lg:grid-cols-4 dark:border-[#2B312D]">
+        <div>
+          <p className="text-xs font-medium text-[#58615C] dark:text-[#98A09B]">Completed lessons</p>
+          <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums">
+            {stats.completedLessonsCount}
+            <span className="text-sm font-normal text-[#757D78] dark:text-[#8E9691]"> / {stats.totalLessonsCount}</span>
+          </p>
+        </div>
+        <div>
+          <p className="text-xs font-medium text-[#58615C] dark:text-[#98A09B]">Vocabulary mastered</p>
+          <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[#268D6D] dark:text-[#4BB894]">
+            {stats.masteredVocabCount}
+            <span className="text-sm font-normal text-[#757D78] dark:text-[#8E9691]"> / {stats.totalVocabCount}</span>
+          </p>
