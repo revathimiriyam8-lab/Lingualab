@@ -1003,3 +1003,95 @@ export const SEED_LISTENING: ListeningLesson[] = [
     transcript: [
       {
         speaker: 'Elena',
+        text: 'Buenos días, ¿me pone un café con leche, por favor?',
+        translation: 'Good morning, could you give me a coffee with milk, please?',
+      },
+      {
+        speaker: 'Barista',
+        text: 'Claro, enseguida se lo traigo. ¿Desea algo más?',
+        translation: 'Of course, I will bring it right away. Would you like anything else?',
+      },
+    ],
+    questions: [
+      {
+        id: 'lq-es-1',
+        question: 'What drink does Elena order?',
+        options: ['Orange juice', 'Coffee with milk', 'Green tea'],
+        correctIndex: 1,
+        explanation: 'She asks for "un café con leche".',
+      },
+      {
+        id: 'lq-es-2',
+        question: 'How does the barista respond?',
+        options: ['They are closing soon', 'They will bring it right away', 'They only accept cash'],
+        correctIndex: 1,
+        explanation: '"Enseguida se lo traigo" means "I will bring it right away."',
+      },
+    ],
+  },
+  {
+    id: 'lis-fr-bakery',
+    language: 'French',
+    level: 'Beginner',
+    title: 'Ordering at the Boulangerie',
+    scenario: 'Listen to the phrasing contour of a courteous French morning order.',
+    durationSeconds: 6,
+    audioFile: '/audio/fr_bakery_cadence.wav',
+    audioNote: 'Offline local cadence audio matching the phrasing rhythm of the written dialogue below.',
+    transcript: [
+      {
+        speaker: 'Marc',
+        text: 'Bonjour madame, je voudrais une baguette et un croissant.',
+        translation: 'Hello ma’am, I would like a baguette and a croissant.',
+      },
+      {
+        speaker: 'Boulangère',
+        text: 'Et avec ceci ? Voilà, ça fait deux euros cinquante.',
+        translation: 'And with that? Here you are, that comes to two euros fifty.',
+      },
+    ],
+    questions: [
+      {
+        id: 'lq-fr-1',
+        question: 'Which two items does Marc order?',
+        options: ['A baguette and a croissant', 'Two coffees', 'A tart and mineral water'],
+        correctIndex: 0,
+        explanation: 'Marc requests "une baguette et un croissant".',
+      },
+    ],
+  },
+  {
+    id: 'lis-ja-station',
+    language: 'Japanese',
+    level: 'Beginner',
+    title: 'Directions at Kyoto Station',
+    scenario: 'Practice even Japanese mora timing and rising question intonation at the end of a polite inquiry.',
+    durationSeconds: 6,
+    audioFile: '/audio/ja_station_cadence.wav',
+    audioNote: 'Offline mora-timing audio guide emphasizing balanced syllable beats and the rising final ka pitch.',
+    transcript: [
+      {
+        speaker: 'Traveler',
+        text: 'すみません、京都駅はどこですか。',
+        romanization: 'Sumimasen, Kyōto-eki wa doko desu ka.',
+        translation: 'Excuse me, where is Kyoto Station?',
+      },
+      {
+        speaker: 'Resident',
+        text: 'まっすぐ行って、左です。',
+        romanization: 'Massugu itte, hidari desu.',
+        translation: 'Go straight, and it is on the left.',
+      },
+    ],
+    questions: [
+      {
+        id: 'lq-ja-1',
+        question: 'Which direction does the resident indicate after going straight?',
+        options: ['Turn right', 'On the left', 'Take the bus upstairs'],
+        correctIndex: 1,
+        explanation: '"Hidari desu" means "it is on the left."',
+      },
+    ],
+  },
+  {
+    id: 'lis-de-directions',
