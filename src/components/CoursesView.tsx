@@ -520,3 +520,68 @@ export function CoursesView({ workspace, selectedCourseId, onSelectCourse, onUpd
             <button type="button" onClick={() => setShowNewCourse(false)} className="rounded-lg border border-[#DCD3C6] px-4 py-2 text-sm dark:border-[#3A403C]">
               Cancel
             </button>
+            <button type="submit" className="rounded-lg bg-[#E8644C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#CF523C]">
+              Create course
+            </button>
+          </div>
+        </form>
+      )}
+
+      {filtered.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-[#D4CBBF] p-10 text-center text-sm text-[#58615C] dark:border-[#3A403C] dark:text-[#AEB5B0]">
+          No courses match those filters yet.
+        </div>
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((course) => {
+            const enrolled = workspace.enrolledCourseIds.includes(course.id);
+            const cLessons = workspace.lessons.filter((l) => l.courseId === course.id);
+            const done = cLessons.filter((l) => workspace.completedLessonIds.includes(l.id)).length;
+            return (
+              <article
+                key={course.id}
+                className="group flex flex-col overflow-hidden rounded-xl border border-[#E4DCD0] bg-white dark:border-[#2C322E] dark:bg-[#1E2220]"
+              >
+                <CourseArtwork course={course} className="aspect-[4/3] w-full" />
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#58615C] dark:text-[#98A09B]">
+                    <span>{course.language} · {course.level} · {course.estimatedHours}h</span>
+                    {enrolled && <span className="font-medium text-[#268D6D] dark:text-[#4BB894]">Enrolled</span>}
+                  </div>
+                  <h3 className="mt-2 text-lg font-semibold leading-snug">{course.title}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-[#58615C] dark:text-[#AEB5B0]">
+                    {course.description}
+                  </p>
+                  <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#EDE6DA] pt-4 dark:border-[#2C322E]">
+                    <span className="font-mono text-xs tabular-nums text-[#58615C] dark:text-[#98A09B]">
+                      {done}/{cLessons.length} done
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const ws = await api.toggleEnroll(course.id);
+                          onUpdateWorkspace(ws);
+                        }}
+                        className="whitespace-nowrap rounded-lg border border-[#DCD3C6] px-3 py-1.5 text-xs font-medium hover:bg-[#F2ECE3] dark:border-[#3A403C] dark:hover:bg-[#262B28]"
+                      >
+                        {enrolled ? 'Unenroll' : 'Enroll'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onSelectCourse(course.id)}
+                        className="whitespace-nowrap rounded-lg bg-[#1F2421] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#323A35] dark:bg-[#F2EFE9] dark:text-[#1F2421]"
+                      >
+                        Open lessons
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
