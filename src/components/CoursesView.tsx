@@ -259,3 +259,69 @@ export function CoursesView({ workspace, selectedCourseId, onSelectCourse, onUpd
               >
                 Cancel
               </button>
+              <button type="submit" className="rounded-lg bg-[#E8644C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#CF523C]">
+                Save lesson
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* Two-zone lesson path + reader */}
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-4">
+            {Array.from(unitsMap.entries()).map(([unitTitle, items]) => (
+              <div key={unitTitle} className="rounded-xl border border-[#E4DCD0] bg-white p-4 dark:border-[#2C322E] dark:bg-[#1E2220]">
+                <p className="text-xs font-semibold text-[#58615C] dark:text-[#98A09B]">{unitTitle}</p>
+                <ul className="mt-2.5 space-y-1.5">
+                  {items.map((les) => {
+                    const done = workspace.completedLessonIds.includes(les.id);
+                    const bookmarked = workspace.bookmarkedLessonIds.includes(les.id);
+                    const isActive = activeLesson?.id === les.id;
+                    return (
+                      <li key={les.id}>
+                        <button
+                          type="button"
+                          onClick={() => setActiveLessonId(les.id)}
+                          className={`flex w-full items-start justify-between gap-2 rounded-lg p-2.5 text-left text-sm transition-colors ${
+                            isActive
+                              ? 'bg-[#FCECE8] text-[#9E3522] dark:bg-[#38231F] dark:text-[#F7A99A]'
+                              : 'hover:bg-[#F2ECE3] dark:hover:bg-[#262B28]'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <p className="font-medium leading-snug">{les.title}</p>
+                            <p className="mt-0.5 text-xs opacity-75">
+                              {les.type} · {les.durationMinutes} min
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1 pt-0.5">
+                            {bookmarked && <Bookmark className="h-3.5 w-3.5 fill-current text-[#E8644C]" />}
+                            {done && <CheckCircle2 className="h-4 w-4 text-[#268D6D]" />}
+                          </div>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+            {courseLessons.length === 0 && (
+              <div className="rounded-xl border border-dashed border-[#D4CBBF] p-6 text-sm text-[#58615C] dark:border-[#3A403C] dark:text-[#AEB5B0]">
+                No lessons yet. Click “Add lesson” above to author the first unit.
+              </div>
+            )}
+          </div>
+
+          <article className="rounded-xl border border-[#E4DCD0] bg-white p-6 lg:col-span-8 dark:border-[#2C322E] dark:bg-[#1E2220]">
+            {activeLesson ? (
+              <>
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EDE6DA] pb-5 dark:border-[#2C322E]">
+                  <div>
+                    <p className="text-xs font-medium text-[#268D6D] dark:text-[#4BB894]">
+                      {activeLesson.unitTitle} · {activeLesson.type} · {activeLesson.durationMinutes} min
+                    </p>
+                    <h3 className="mt-1 text-2xl font-bold">{activeLesson.title}</h3>
+                    <p className="mt-2 text-sm text-[#58615C] dark:text-[#AEB5B0]">{activeLesson.summary}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
