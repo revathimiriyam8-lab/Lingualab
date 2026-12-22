@@ -194,3 +194,68 @@ export function CoursesView({ workspace, selectedCourseId, onSelectCourse, onUpd
                 onChange={(e) => setLTitle(e.target.value)}
                 placeholder="Lesson title"
                 className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+              />
+              <input
+                value={lUnit}
+                onChange={(e) => setLUnit(e.target.value)}
+                placeholder="Unit name"
+                className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+              />
+              <div className="flex gap-2">
+                <select
+                  value={lType}
+                  onChange={(e) => setLType(e.target.value as LessonType)}
+                  className="flex-1 rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+                >
+                  {LESSON_TYPES.map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  min={5}
+                  max={90}
+                  value={lMins}
+                  onChange={(e) => setLMins(Number(e.target.value))}
+                  className="w-20 rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 font-mono text-sm tabular-nums dark:border-[#373D39] dark:bg-[#161917]"
+                />
+              </div>
+            </div>
+            <input
+              required
+              value={lSummary}
+              onChange={(e) => setLSummary(e.target.value)}
+              placeholder="Short lesson summary"
+              className="w-full rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+            />
+            <textarea
+              required
+              rows={3}
+              value={lBody}
+              onChange={(e) => setLBody(e.target.value)}
+              placeholder="Main explanation or dialogue notes"
+              className="w-full rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <input
+                value={lExample}
+                onChange={(e) => setLExample(e.target.value)}
+                placeholder="Example sentence (optional)"
+                className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+              />
+              <input
+                value={lTranslation}
+                onChange={(e) => setLTranslation(e.target.value)}
+                placeholder="Translation (optional)"
+                className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+              />
+            </div>
+            {error && <p className="text-sm text-[#B83E29]">{error}</p>}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowNewLesson(false)}
+                className="rounded-lg border border-[#DCD3C6] px-4 py-2 text-sm dark:border-[#3A403C]"
+              >
+                Cancel
+              </button>
