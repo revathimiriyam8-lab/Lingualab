@@ -129,3 +129,68 @@ export function AnalyticsView({ workspace }: AnalyticsViewProps) {
         <div className="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
           <p><span className="font-mono font-semibold tabular-nums text-[#268D6D]">{stats.masteredVocabCount}</span> mastered</p>
           <p><span className="font-mono font-semibold tabular-nums text-[#B9771E]">{stats.learningVocabCount}</span> learning</p>
+          <p><span className="font-mono font-semibold tabular-nums text-[#E8644C]">{stats.difficultVocabCount}</span> difficult</p>
+          <p><span className="font-mono font-semibold tabular-nums text-[#58615C] dark:text-[#98A09B]">{Math.max(0, stats.totalVocabCount - stats.masteredVocabCount - stats.learningVocabCount - stats.difficultVocabCount)}</span> new</p>
+        </div>
+      </section>
+
+      {/* Progress by Language Table */}
+      <section className="rounded-xl border border-[#E4DCD0] bg-white p-6 dark:border-[#2C322E] dark:bg-[#1E2220]">
+        <h2 className="text-lg font-semibold">Progress by language</h2>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-[#E4DCD0] text-xs font-medium text-[#58615C] dark:border-[#2C322E] dark:text-[#98A09B]">
+                <th className="py-2.5 pr-4">Language</th>
+                <th className="py-2.5 px-4">Lessons completed</th>
+                <th className="py-2.5 pl-4 text-right">Mastered words</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EDE6DA] dark:divide-[#292F2B]">
+              {stats.languageBreakdown.map((row) => (
+                <tr key={row.language}>
+                  <td className="py-3 pr-4 font-medium">{row.language}</td>
+                  <td className="py-3 px-4 font-mono tabular-nums text-[#58615C] dark:text-[#AEB5B0]">
+                    {row.completedLessons} / {row.totalLessons}
+                  </td>
+                  <td className="py-3 pl-4 text-right font-mono tabular-nums text-[#268D6D] dark:text-[#4BB894]">
+                    {row.masteredVocab}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Recent Activity Log */}
+      <section className="rounded-xl border border-[#E4DCD0] bg-white p-6 dark:border-[#2C322E] dark:bg-[#1E2220]">
+        <h2 className="text-lg font-semibold">Recent learning activity</h2>
+        <p className="mt-1 text-xs text-[#58615C] dark:text-[#98A09B]">
+          {exerciseAttempts.length} exercise attempts · {listeningAttempts.length} listening checks · {studyLogs.length} logged sessions
+        </p>
+        {studyLogs.length === 0 ? (
+          <p className="mt-4 text-sm text-[#58615C] dark:text-[#AEB5B0]">
+            Complete a lesson, flip flashcards, or submit an exercise to start filling your activity timeline.
+          </p>
+        ) : (
+          <ul className="mt-4 divide-y divide-[#EDE6DA] dark:divide-[#2C322E]">
+            {studyLogs.slice(0, 12).map((log) => (
+              <li key={log.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5 text-sm">
+                <div>
+                  <span className="font-medium">{log.detail}</span>
+                  <span className="ml-2 text-xs text-[#58615C] dark:text-[#98A09B]">
+                    {log.language} · {log.category}
+                  </span>
+                </div>
+                <span className="font-mono text-xs tabular-nums text-[#58615C] dark:text-[#98A09B]">
+                  +{log.minutes} min · {log.date}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
