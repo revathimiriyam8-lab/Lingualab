@@ -729,3 +729,95 @@ export const SEED_GRAMMAR: GrammarTopic[] = [
     practice: [
       {
         id: 'gp-es-1',
+        prompt: 'Choose the right verb: "La estación de tren ___ cerca de aquí."',
+        options: ['es', 'está', 'son'],
+        correctIndex: 1,
+        explanation: 'Locations always require estar.',
+      },
+      {
+        id: 'gp-es-2',
+        prompt: 'Choose the right verb: "Carlos y Sofía ___ ingenieros."',
+        options: ['están', 'es', 'son'],
+        correctIndex: 2,
+        explanation: 'Professions with a plural subject use son (from ser).',
+      },
+    ],
+  },
+  {
+    id: 'grm-fr-articles',
+    language: 'French',
+    level: 'Beginner',
+    title: 'Definite & Indefinite Articles',
+    summary: 'Match le, la, les and un, une, des consistently with noun gender and number.',
+    explanation:
+      'Every French noun is either masculine or feminine. Before a vowel or silent h, both le and la shorten to l’. Learning each new noun together with its article makes agreement automatic later.',
+    formula: 'Masculine: le / un  ·  Feminine: la / une  ·  Vowel: l’  ·  Plural: les / des',
+    examples: [
+      { sentence: 'Un café et une baguette, s’il vous plaît.', translation: 'A coffee and a baguette, please.', highlight: 'Un / une' },
+      { sentence: 'L’horaire est sur la table.', translation: 'The schedule is on the table.', highlight: 'L’ / la' },
+    ],
+    commonMistakes: [
+      {
+        wrong: 'Le heure est dix heures.',
+        right: 'L’heure est dix heures.',
+        reason: 'Contract le/la to l’ before a silent h or vowel.',
+      },
+    ],
+    practice: [
+      {
+        id: 'gp-fr-1',
+        prompt: 'Select the best article: "___ croissant chaud"',
+        options: ['une', 'un', 'la'],
+        correctIndex: 1,
+        explanation: 'Croissant is a masculine singular noun.',
+      },
+    ],
+  },
+  {
+    id: 'grm-ja-particles',
+    language: 'Japanese',
+    level: 'Beginner',
+    title: 'Essential Particles: は, を, に',
+    summary: 'Tag topics, direct objects, and destinations right after each noun.',
+    explanation:
+      'Japanese marks grammatical role with short suffixes called particles. は (pronounced wa) announces what the sentence is about; を (pronounced o) identifies what an action acts upon; に (ni) indicates a destination or specific clock time.',
+    formula: '[Topic] は   [Time] に   [Object] を   [Verb]',
+    examples: [
+      { sentence: '七時に朝ごはんを食べます。', translation: 'I eat breakfast at seven o’clock.', highlight: 'に / を' },
+      { sentence: '駅は右です。', translation: 'The station is on the right.', highlight: 'は' },
+    ],
+    commonMistakes: [
+      {
+        wrong: 'Pronouncing topic marker は as "ha".',
+        right: 'Pronounce topic marker は as "wa".',
+        reason: 'When used as the topic particle, は is always spoken as "wa".',
+      },
+    ],
+    practice: [
+      {
+        id: 'gp-ja-1',
+        prompt: 'Which particle marks the direct object of "drink" in お茶___飲みます?',
+        options: ['は (wa)', 'を (o)', 'か (ka)'],
+        correctIndex: 1,
+        explanation: 'を (o) marks the direct object receiving the verb action.',
+      },
+    ],
+  },
+  {
+    id: 'grm-de-v2',
+    language: 'German',
+    level: 'Intermediate',
+    title: 'Verb-Second (V2) Word Order',
+    summary: 'Anchor the conjugated verb firmly in the second logical slot of main clauses.',
+    explanation:
+      'In German declarative statements, the conjugated verb always occupies the second conceptual position. If you move time or place to slot one for emphasis, the subject moves directly behind the verb into slot three.',
+    formula: '[Slot 1: Subject / Time / Place]  +  [Slot 2: Conjugated Verb]  +  [Rest]',
+    examples: [
+      { sentence: 'Ich lerne heute Deutsch.', translation: 'I am learning German today.', highlight: 'lerne' },
+      { sentence: 'Heute lerne ich Deutsch.', translation: 'Today I am learning German.', highlight: 'lerne ich' },
+    ],
+    commonMistakes: [
+      {
+        wrong: 'Heute ich lerne Deutsch.',
+        right: 'Heute lerne ich Deutsch.',
+        reason: 'Putting the subject before the verb pushes the verb into third position, breaking V2 order.',
