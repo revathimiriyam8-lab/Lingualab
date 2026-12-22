@@ -64,3 +64,68 @@ export function CoursesView({ workspace, selectedCourseId, onSelectCourse, onUpd
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create course.');
     }
+  }
+
+  async function handleCreateLesson(e: FormEvent) {
+    e.preventDefault();
+    if (!selectedCourse) return;
+    setError(null);
+    try {
+      const ws = await api.createLesson(selectedCourse.id, {
+        title: lTitle.trim(),
+        unitTitle: lUnit.trim(),
+        type: lType,
+        durationMinutes: lMins,
+        summary: lSummary.trim(),
+        body: lBody.trim(),
+        example: lExample.trim(),
+        translation: lTranslation.trim(),
+      });
+      onUpdateWorkspace(ws);
+      setShowNewLesson(false);
+      setLTitle(''); setLSummary(''); setLBody(''); setLExample(''); setLTranslation('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not add lesson.');
+    }
+  }
+
+  if (selectedCourse) {
+    const courseLessons = workspace.lessons.filter((l) => l.courseId === selectedCourse.id);
+    const activeLesson = courseLessons.find((l) => l.id === activeLessonId) ?? courseLessons[0] ?? null;
+    const isEnrolled = workspace.enrolledCourseIds.includes(selectedCourse.id);
+
+    // Group by unitTitle
+    const unitsMap = new Map<string, typeof courseLessons>();
+    for (const les of courseLessons) {
+      const list = unitsMap.get(les.unitTitle) ?? [];
+      list.push(les);
+      unitsMap.set(les.unitTitle, list);
+    }
+
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => {
+              onSelectCourse(null);
+              setActiveLessonId(null);
+            }}
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#58615C] hover:text-[#1F2421] dark:text-[#AEB5B0] dark:hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Language Library
+          </button>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={async () => {
+                const ws = await api.toggleEnroll(selectedCourse.id);
+                onUpdateWorkspace(ws);
+              }}
+              className={`whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+                isEnrolled
+                  ? 'border border-[#268D6D] text-[#268D6D] hover:bg-[#E5F4EE] dark:text-[#4BB894] dark:hover:bg-[#1E312A]'
+                  : 'bg-[#E8644C] text-white hover:bg-[#CF523C]'
+              }`}
