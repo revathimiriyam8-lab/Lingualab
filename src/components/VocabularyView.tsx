@@ -360,3 +360,75 @@ export function VocabularyView({ workspace, onUpdateWorkspace }: VocabularyViewP
                 {/* Back */}
                 <div className="card-flip-face card-flip-back absolute inset-0 flex flex-col justify-between rounded-2xl border border-[#268D6D]/40 bg-[#F4FAF7] p-7 dark:border-[#268D6D]/50 dark:bg-[#1B2622]">
                   <div className="flex items-center justify-between text-xs text-[#268D6D] dark:text-[#4BB894]">
+                    <span>{activeCard.word}</span>
+                    <span>{activeCard.difficulty}</span>
+                  </div>
+                  <div className="text-center">
+                    <p className="font-display text-2xl font-bold text-[#1F2421] dark:text-[#F2EFE9]">
+                      {activeCard.translation}
+                    </p>
+                    <p className="mt-2 text-sm text-[#4C544F] dark:text-[#C5CBC7]">{activeCard.definition}</p>
+                    {activeCard.exampleSentence && (
+                      <div className="mt-4 border-t border-[#D2E4DB] pt-3 text-sm dark:border-[#2E423B]">
+                        <p className="font-medium">{activeCard.exampleSentence}</p>
+                        {activeCard.exampleTranslation && (
+                          <p className="mt-0.5 text-xs text-[#58615C] dark:text-[#AEB5B0]">{activeCard.exampleTranslation}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-center text-xs text-[#58615C] dark:text-[#98A09B]">Rate recall below</p>
+                </div>
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setFlipped(false);
+                  setCardIndex((prev) => (prev - 1 + deck.length) % deck.length);
+                }}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#DCD3C6] px-3 py-2 text-sm hover:bg-[#F2ECE3] dark:border-[#3A403C]"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Prev
+              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => markStatus(activeCard.id, 'difficult', true)}
+                  className="whitespace-nowrap rounded-lg border border-[#E8644C] px-3 py-2 text-xs font-semibold text-[#C94C35] hover:bg-[#FCECE8] dark:text-[#F59A89] dark:hover:bg-[#3A221D]"
+                >
+                  Difficult
+                </button>
+                <button
+                  type="button"
+                  onClick={() => markStatus(activeCard.id, 'learning', true)}
+                  className="whitespace-nowrap rounded-lg border border-[#B9771E] px-3 py-2 text-xs font-semibold text-[#9C6313] hover:bg-[#FBF1DF] dark:text-[#E5B060] dark:hover:bg-[#332919]"
+                >
+                  Learning
+                </button>
+                <button
+                  type="button"
+                  onClick={() => markStatus(activeCard.id, 'mastered', true)}
+                  className="whitespace-nowrap rounded-lg bg-[#268D6D] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1E7358]"
+                >
+                  Mastered
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setFlipped(false);
+                  setCardIndex((prev) => (prev + 1) % deck.length);
+                }}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#DCD3C6] px-3 py-2 text-sm hover:bg-[#F2ECE3] dark:border-[#3A403C]"
+              >
+                Next
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-dashed border-[#D4CBBF] p-10 text-center text-sm text-[#58615C] dark:border-[#3A403C] dark:text-[#AEB5B0]">
