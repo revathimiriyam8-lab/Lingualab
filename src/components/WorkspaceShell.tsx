@@ -130,3 +130,69 @@ export function WorkspaceShell({
           <button
             type="button"
             onClick={() => setDrawerOpen(false)}
+            aria-label="Close navigation menu"
+            className="rounded-lg p-1.5 text-[#58615C] hover:bg-[#F2ECE3] lg:hidden dark:text-[#AEB5B0] dark:hover:bg-[#262B28]"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <nav className="space-y-6 px-3 py-5" aria-label="Workspace navigation">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label}>
+              <p className="px-3 text-xs font-medium text-[#757D78] dark:text-[#8E9691]">{group.label}</p>
+              <ul className="mt-1.5 space-y-1">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeTab === item.id;
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectTab(item.id);
+                          setDrawerOpen(false);
+                        }}
+                        className={`flex w-full items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                          active
+                            ? 'bg-[#FCECE8] text-[#B83E29] dark:bg-[#38231F] dark:text-[#F7A99A]'
+                            : 'text-[#4C544F] hover:bg-[#F2ECE3] hover:text-[#1F2421] dark:text-[#B5BBB7] dark:hover:bg-[#232825] dark:hover:text-white'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <span>{item.label}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      <div className="border-t border-[#E4DCD0] p-4 dark:border-[#2B312D]">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-[#1F2421] dark:text-[#F2EFE9]">{user.name}</p>
+            <p className="truncate text-xs text-[#58615C] dark:text-[#98A09B]">{user.preferredLanguage}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onLogout}
+            title="Log out"
+            aria-label="Log out"
+            className="shrink-0 rounded-lg p-2 text-[#58615C] transition-colors hover:bg-[#F2ECE3] hover:text-[#1F2421] dark:text-[#AEB5B0] dark:hover:bg-[#262B28] dark:hover:text-white"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen bg-[#FAF7F2] text-[#1F2421] dark:bg-[#161917] dark:text-[#F2EFE9]">
+      {/* Desktop sidebar */}
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-[#E4DCD0] bg-[#F7F3EC] lg:block dark:border-[#2B312D] dark:bg-[#1B1F1D]">
+        {sidebarContent}
