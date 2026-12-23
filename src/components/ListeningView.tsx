@@ -225,3 +225,59 @@ export function ListeningView({ workspace, onUpdateWorkspace }: ListeningViewPro
                 const graded = result?.results.find((r) => r.questionId === q.id);
                 return (
                   <div key={q.id} className="rounded-lg border border-[#E4DCD0] p-4 dark:border-[#2C322E]">
+                    <p className="text-sm font-medium">{q.question}</p>
+                    <div className="mt-3 space-y-2">
+                      {q.options.map((opt, idx) => (
+                        <label
+                          key={opt}
+                          className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors ${
+                            answers[q.id] === idx
+                              ? 'border-[#E8644C] bg-[#FCECE8] dark:bg-[#38231F]'
+                              : 'border-[#E4DCD0] hover:bg-[#FAF7F2] dark:border-[#303632] dark:hover:bg-[#242926]'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name={q.id}
+                            checked={answers[q.id] === idx}
+                            onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: idx }))}
+                            className="accent-[#E8644C]"
+                          />
+                          <span>{opt}</span>
+                        </label>
+                      ))}
+                    </div>
+                    {graded && (
+                      <p className={`mt-2.5 flex items-start gap-1.5 text-xs ${graded.correct ? 'text-[#268D6D] dark:text-[#4BB894]' : 'text-[#B83E29] dark:text-[#F59A89]'}`}>
+                        {graded.correct ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" /> : <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />}
+                        <span>{graded.correct ? 'Correct. ' : 'Review: '}{graded.explanation}</span>
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                {result ? (
+                  <p className="font-mono text-sm font-semibold tabular-nums text-[#268D6D] dark:text-[#4BB894]">
+                    Score: {result.correctCount}/{result.totalQuestions} ({result.scorePercent}%)
+                  </p>
+                ) : (
+                  <span />
+                )}
+                <button
+                  type="button"
+                  disabled={Object.keys(answers).length < active.questions.length}
+                  onClick={handleSubmit}
+                  className="rounded-lg bg-[#E8644C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#CF523C] disabled:opacity-50"
+                >
+                  Check answers
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
