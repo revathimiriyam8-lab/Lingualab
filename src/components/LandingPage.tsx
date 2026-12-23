@@ -237,3 +237,62 @@ export function LandingPage({ catalog, onOpenAuth }: LandingPageProps) {
           </div>
         </section>
 
+        {/* Practice Spotlight */}
+        <section id="practice" className="mx-auto max-w-6xl px-6 py-16 lg:py-20">
+          <div className="grid items-stretch gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <div className="h-full overflow-hidden rounded-2xl border border-[#E4DCD0] bg-[#F2ECE3] dark:border-[#2C322E] dark:bg-[#232724]">
+                <img
+                  src={STUDIO_IMAGES.listening}
+                  alt="Matte charcoal headphones beside an open cream journal and brass pen"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </div>
+            <div className="flex flex-col justify-center lg:col-span-7">
+              <p className="text-sm font-medium text-[#E8644C]">Vocabulary preview</p>
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+                Built around active recall, not guesswork.
+              </h2>
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-[#58615C] dark:text-[#AEB5B0]">
+                Every word pairs pronunciation stress, real example sentences, and personal mastery tracking so your daily review queue stays focused on what matters most.
+              </p>
+
+              <div className="mt-7 divide-y divide-[#E4DCD0] border-y border-[#E4DCD0] dark:divide-[#2C322E] dark:border-[#2C322E]">
+                {(catalog?.sampleWords ?? []).map((item) => (
+                  <div key={item.word} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3.5">
+                    <div className="flex items-baseline gap-3">
+                      <span className="font-display text-lg font-semibold">{item.word}</span>
+                      <span className="font-mono text-xs text-[#58615C] dark:text-[#98A09B]">{item.phonetic}</span>
+                    </div>
+                    <div className="flex items-baseline gap-2 text-sm text-[#58615C] dark:text-[#AEB5B0]">
+                      <span>{item.translation}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-[#268D6D] dark:text-[#4BB894]">{item.language}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-[#E4DCD0] bg-[#FAF7F2] py-8 dark:border-[#2B312D] dark:bg-[#161917]">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 text-sm text-[#58615C] sm:flex-row dark:text-[#98A09B]">
+          <p className="font-display font-semibold text-[#1F2421] dark:text-[#F2EFE9]">LinguaLab</p>
+          <p>Self-paced language learning studio · Saved locally with JSON storage</p>
+          <div className="flex items-center gap-5">
+            <button type="button" onClick={() => onOpenAuth('login')} className="hover:text-[#1F2421] dark:hover:text-white">
+              Log In
+            </button>
+            <button type="button" onClick={() => onOpenAuth('register')} className="font-medium text-[#E8644C] hover:underline">
+              Get Started
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
