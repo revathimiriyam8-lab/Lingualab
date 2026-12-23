@@ -179,3 +179,63 @@ export function PlannerView({ workspace, onUpdateWorkspace }: PlannerViewProps) 
           {daySessions.length === 0 ? (
             <p className="text-sm text-[#58615C] dark:text-[#AEB5B0]">
               Nothing scheduled on {selectedDate}. Use the form above to reserve focused study time.
+            </p>
+          ) : (
+            <ul className="divide-y divide-[#EDE6DA] dark:divide-[#2C322E]">
+              {daySessions.map((session) => (
+                <li key={session.id} className="flex items-start justify-between gap-3 py-3">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const ws = await api.togglePlannedSession(session.id, !session.completed);
+                      onUpdateWorkspace(ws);
+                    }}
+                    className="flex items-start gap-3 text-left"
+                  >
+                    {session.completed ? (
+                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#268D6D]" />
+                    ) : (
+                      <Circle className="mt-0.5 h-5 w-5 shrink-0 text-[#8E9691]" />
+                    )}
+                    <div>
+                      <p className={`text-sm font-medium ${session.completed ? 'line-through opacity-60' : ''}`}>
+                        {session.title}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[#58615C] tabular-nums dark:text-[#98A09B]">
+                        {session.timeSlot} · {session.durationMinutes} min · {session.language}
+                        {session.notes ? ` · ${session.notes}` : ''}
+                      </p>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const ws = await api.deletePlannedSession(session.id);
+                      onUpdateWorkspace(ws);
+                    }}
+                    aria-label={`Delete ${session.title}`}
+                    className="rounded p-1.5 text-[#757D78] hover:bg-[#FCECE8] hover:text-[#B83E29]"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      {/* Revision Reminders & Quick Study Logger */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <section className="rounded-xl border border-[#E4DCD0] bg-white p-6 lg:col-span-6 dark:border-[#2C322E] dark:bg-[#1E2220]">
+          <h3 className="text-base font-semibold">Vocabulary revision reminders</h3>
+          {revisionReminders.length === 0 ? (
+            <p className="mt-2 text-sm text-[#58615C] dark:text-[#AEB5B0]">All vocabulary words are mastered or in steady rotation.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-[#EDE6DA] dark:divide-[#2C322E]">
+              {revisionReminders.map((w) => (
+                <li key={w.id} className="flex items-baseline justify-between gap-2 py-2.5 text-sm">
+                  <div>
+                    <span className="font-display font-semibold">{w.word}</span>
+                    <span className="ml-2 text-xs text-[#58615C] dark:text-[#98A09B]">{w.translation}</span>
+                  </div>
