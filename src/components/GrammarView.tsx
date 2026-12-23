@@ -144,3 +144,51 @@ export function GrammarView({ workspace, onUpdateWorkspace }: GrammarViewProps) 
                   ))}
                 </div>
               </div>
+
+              {/* Common mistakes */}
+              <div>
+                <h3 className="text-base font-semibold">Common mistakes</h3>
+                <div className="mt-3 space-y-3">
+                  {activeTopic.commonMistakes.map((m) => (
+                    <div key={m.wrong} className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] p-4 text-sm dark:border-[#303632] dark:bg-[#161917]">
+                      <div className="flex flex-wrap gap-x-6 gap-y-1">
+                        <span className="text-[#B83E29] dark:text-[#F59A89]">Avoid: {m.wrong}</span>
+                        <span className="font-medium text-[#268D6D] dark:text-[#4BB894]">Use: {m.right}</span>
+                      </div>
+                      <p className="mt-1.5 text-xs text-[#58615C] dark:text-[#98A09B]">{m.reason}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Quick practice */}
+              <div>
+                <div className="flex items-baseline justify-between">
+                  <h3 className="text-base font-semibold">Quick check</h3>
+                  {activeState.practiceTotal > 0 && (
+                    <span className="font-mono text-xs tabular-nums text-[#58615C] dark:text-[#98A09B]">
+                      {activeState.practiceCorrect}/{activeState.practiceTotal} correct
+                    </span>
+                  )}
+                </div>
+                <div className="mt-3 space-y-4">
+                  {activeTopic.practice.map((p) => {
+                    const fb = practiceFeedback[p.id];
+                    return (
+                      <div key={p.id} className="rounded-lg border border-[#E4DCD0] p-4 dark:border-[#2C322E]">
+                        <p className="text-sm font-medium">{p.prompt}</p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {p.options.map((opt, idx) => (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() => handleAnswer(p.id, idx)}
+                              className={`rounded-lg border px-3.5 py-1.5 text-sm transition-colors ${
+                                fb?.selected === idx
+                                  ? fb.correct
+                                    ? 'border-[#268D6D] bg-[#E5F4EE] text-[#1A5945] dark:bg-[#1D3029] dark:text-[#A8DFCA]'
+                                    : 'border-[#E8644C] bg-[#FCECE8] text-[#9D2E1A] dark:bg-[#3A221D] dark:text-[#F8B4A7]'
+                                  : 'border-[#DCD3C6] hover:bg-[#F2ECE3] dark:border-[#3A403C] dark:hover:bg-[#262B28]'
+                              }`}
+                            >
+                              {opt}
