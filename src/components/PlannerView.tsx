@@ -59,3 +59,63 @@ export function PlannerView({ workspace, onUpdateWorkspace }: PlannerViewProps) 
       language: logLang,
       category: 'review',
       detail: logDetail.trim() || `Self-paced ${logLang} review`,
+    });
+    onUpdateWorkspace(ws);
+    setLogDetail('');
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Monthly Calendar */}
+        <section className="rounded-xl border border-[#E4DCD0] bg-white p-6 lg:col-span-5 dark:border-[#2C322E] dark:bg-[#1E2220]">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-lg font-semibold">{monthName}</h2>
+            <span className="text-xs text-[#58615C] dark:text-[#98A09B]">UTC calendar</span>
+          </div>
+          <div className="mt-4 grid grid-cols-7 gap-1 text-center text-xs font-medium text-[#757D78] dark:text-[#8E9691]">
+            {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
+              <span key={d} className="py-1">{d}</span>
+            ))}
+          </div>
+          <div className="mt-1 grid grid-cols-7 gap-1">
+            {Array.from({ length: firstWeekday }).map((_, i) => (
+              <span key={`pad-${i}`} />
+            ))}
+            {Array.from({ length: daysInMonth }).map((_, idx) => {
+              const dayNum = idx + 1;
+              const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+              const isSelected = dateKey === selectedDate;
+              const isToday = dateKey === todayStr;
+              const hasPlan = plannedDates.has(dateKey);
+              const hasLog = loggedDates.has(dateKey);
+              return (
+                <button
+                  key={dateKey}
+                  type="button"
+                  onClick={() => setSelectedDate(dateKey)}
+                  className={`flex h-10 flex-col items-center justify-center rounded-lg font-mono text-xs tabular-nums transition-colors ${
+                    isSelected
+                      ? 'bg-[#E8644C] font-semibold text-white'
+                      : isToday
+                        ? 'border border-[#268D6D] font-semibold text-[#1F2421] dark:text-[#F2EFE9]'
+                        : 'hover:bg-[#F2ECE3] dark:hover:bg-[#262B28]'
+                  }`}
+                >
+                  <span>{dayNum}</span>
+                  {(hasPlan || hasLog) && (
+                    <span
+                      className={`mt-0.5 text-[8px] leading-none ${
+                        isSelected ? 'text-white' : hasLog ? 'text-[#268D6D]' : 'text-[#E8644C]'
+                      }`}
+                    >
+                      {hasLog ? '■' : '○'}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-4 text-xs text-[#58615C] dark:text-[#98A09B]">
+            <span className="text-[#268D6D]">■</span> Study logged · <span className="text-[#E8644C]">○</span> Lesson scheduled
+          </p>
