@@ -119,3 +119,63 @@ export function PlannerView({ workspace, onUpdateWorkspace }: PlannerViewProps) 
           <p className="mt-4 text-xs text-[#58615C] dark:text-[#98A09B]">
             <span className="text-[#268D6D]">■</span> Study logged · <span className="text-[#E8644C]">○</span> Lesson scheduled
           </p>
+        </section>
+
+        {/* Schedule Form + Day Sessions */}
+        <section className="space-y-5 rounded-xl border border-[#E4DCD0] bg-white p-6 lg:col-span-7 dark:border-[#2C322E] dark:bg-[#1E2220]">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-lg font-semibold">Schedule for {selectedDate}</h2>
+            <span className="font-mono text-xs tabular-nums text-[#58615C] dark:text-[#98A09B]">
+              Goal: {workspace.user.dailyGoalMinutes} min/day
+            </span>
+          </div>
+
+          <form onSubmit={handleAddSession} className="grid gap-3 border-b border-[#EDE6DA] pb-5 sm:grid-cols-12 dark:border-[#2C322E]">
+            <input
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Lesson or review title"
+              className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm sm:col-span-6 dark:border-[#373D39] dark:bg-[#161917]"
+            />
+            <select
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+              className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm sm:col-span-3 dark:border-[#373D39] dark:bg-[#161917]"
+            >
+              {languages.map((l) => (
+                <option key={l} value={l}>{l}</option>
+              ))}
+            </select>
+            <input
+              type="time"
+              value={timeSlot}
+              onChange={(e) => setTimeSlot(e.target.value)}
+              className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-2.5 py-2 font-mono text-sm sm:col-span-3 dark:border-[#373D39] dark:bg-[#161917]"
+            />
+            <input
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Optional note or focus goal"
+              className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm sm:col-span-6 dark:border-[#373D39] dark:bg-[#161917]"
+            />
+            <input
+              type="number"
+              min={5}
+              max={180}
+              value={durationMinutes}
+              onChange={(e) => setDurationMinutes(Number(e.target.value))}
+              className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 font-mono text-sm tabular-nums sm:col-span-3 dark:border-[#373D39] dark:bg-[#161917]"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-[#E8644C] px-3 py-2 text-sm font-semibold text-white hover:bg-[#CF523C] sm:col-span-3"
+            >
+              <Plus className="h-4 w-4" />
+              Add
+            </button>
+          </form>
+
+          {daySessions.length === 0 ? (
+            <p className="text-sm text-[#58615C] dark:text-[#AEB5B0]">
+              Nothing scheduled on {selectedDate}. Use the form above to reserve focused study time.
