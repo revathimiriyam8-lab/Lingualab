@@ -127,3 +127,68 @@ export function ExercisesView({ workspace, onUpdateWorkspace }: ExercisesViewPro
                     Last attempt: {lastAttempt.correct ? 'Passed' : 'Needs review'}
                   </p>
                 )}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="space-y-6 lg:col-span-8">
+          <div className="rounded-xl border border-[#E4DCD0] bg-white p-6 dark:border-[#2C322E] dark:bg-[#1E2220]">
+            {active ? (
+              <div className="space-y-5">
+                <div className="border-b border-[#EDE6DA] pb-4 dark:border-[#2C322E]">
+                  <p className="text-xs font-medium text-[#268D6D] dark:text-[#4BB894]">
+                    {active.language} · {active.level} · {TYPE_LABELS[active.type]} · {active.points} points
+                  </p>
+                  <h2 className="mt-1 text-2xl font-bold">{active.title}</h2>
+                  <p className="mt-2 text-base text-[#1F2421] dark:text-[#F2EFE9]">{active.prompt}</p>
+                  {active.context && (
+                    <p className="mt-1 text-sm text-[#58615C] dark:text-[#AEB5B0]">{active.context}</p>
+                  )}
+                </div>
+
+                {/* Type-specific interaction */}
+                {(active.type === 'multiple_choice' || active.type === 'sentence_completion') && (
+                  <div className="space-y-2.5">
+                    {(active.options ?? []).map((opt, idx) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => setSelectedOption(idx)}
+                        className={`block w-full rounded-lg border px-4 py-3 text-left text-sm transition-colors ${
+                          selectedOption === idx
+                            ? 'border-[#E8644C] bg-[#FCECE8] font-medium text-[#9D2E1A] dark:bg-[#38231F] dark:text-[#F8B4A7]'
+                            : 'border-[#E4DCD0] hover:bg-[#FAF7F2] dark:border-[#303632] dark:hover:bg-[#242926]'
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {(active.type === 'fill_blank' || active.type === 'translation') && (
+                  <div>
+                    <label htmlFor="ex-text-answer" className="block text-sm font-medium">
+                      Your answer
+                    </label>
+                    <input
+                      id="ex-text-answer"
+                      type="text"
+                      value={textAnswer}
+                      onChange={(e) => setTextAnswer(e.target.value)}
+                      placeholder="Type your response here..."
+                      className="mt-2 w-full rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-4 py-3 text-sm focus:border-[#E8644C] focus:outline-none dark:border-[#373D39] dark:bg-[#161917]"
+                    />
+                  </div>
+                )}
+
+                {active.type === 'word_order' && (
+                  <div className="space-y-4">
+                    <div className="min-h-[58px] rounded-lg border border-dashed border-[#CFC4B5] bg-[#FAF7F2] p-3 dark:border-[#3A403C] dark:bg-[#161917]">
+                      {orderedTokens.length === 0 ? (
+                        <p className="text-sm text-[#757D78] dark:text-[#8E9691]">
+                          Click word blocks below in order to build the sentence.
+                        </p>
+                      ) : (
+                        <div className="flex flex-wrap gap-2">
