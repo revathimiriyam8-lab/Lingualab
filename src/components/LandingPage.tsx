@@ -177,3 +177,63 @@ export function LandingPage({ catalog, onOpenAuth }: LandingPageProps) {
               type="button"
               onClick={() => onOpenAuth('register')}
               className="whitespace-nowrap self-start text-sm font-semibold text-[#E8644C] hover:underline sm:self-auto"
+            >
+              Enroll inside workspace
+            </button>
+          </div>
+
+          <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            {courses.map((course) => (
+              <article
+                key={course.id}
+                className="group overflow-hidden rounded-xl border border-[#E4DCD0] bg-white transition-colors hover:border-[#CFC4B5] dark:border-[#2C322E] dark:bg-[#1E2220] dark:hover:border-[#414944]"
+              >
+                <CourseArtwork course={course} className="aspect-[4/3] w-full" />
+                <div className="p-5">
+                  <div className="flex items-center gap-2 text-xs font-medium text-[#58615C] dark:text-[#AEB5B0]">
+                    <span>{course.language}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{course.level}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums">{course.estimatedHours}h</span>
+                  </div>
+                  <h3 className="mt-2 text-lg font-semibold leading-snug">{course.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#58615C] dark:text-[#AEB5B0]">
+                    {course.description}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Modules Section */}
+        <section id="modules" className="border-y border-[#E4DCD0] bg-[#F2ECE3]/65 py-16 dark:border-[#2B312D] dark:bg-[#1A1E1C]">
+          <div className="mx-auto max-w-6xl px-6">
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Everything inside one calm studio</h2>
+            <div className="mt-10 grid gap-8 md:grid-cols-2">
+              {STUDIO_MODULES.map((mod) => {
+                const Icon = mod.icon;
+                return (
+                  <div key={mod.number} className="flex gap-5 border-t border-[#DCD3C6] pt-6 dark:border-[#303632]">
+                    <div className="shrink-0 text-[#268D6D] dark:text-[#4BB894]">
+                      <Icon className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-semibold">
+                        <span className="mr-2 font-mono text-sm font-medium text-[#58615C] dark:text-[#98A09B]">
+                          {mod.number}.
+                        </span>
+                        {mod.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#58615C] dark:text-[#AEB5B0]">
+                        {mod.description}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
