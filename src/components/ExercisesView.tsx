@@ -256,3 +256,67 @@ export function ExercisesView({ workspace, onUpdateWorkspace }: ExercisesViewPro
                     <p className="mt-1">{feedback.explanation}</p>
                     {!feedback.correct && (
                       <p className="mt-1 font-mono text-xs">Accepted answer: {feedback.expected}</p>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedOption(null);
+                      setTextAnswer('');
+                      setOrderedTokens([]);
+                      setMatches({});
+                      setFeedback(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#58615C] hover:text-[#1F2421] dark:text-[#AEB5B0]"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    Reset
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!canSubmit() || submitting}
+                    onClick={handleSubmit}
+                    className="rounded-lg bg-[#E8644C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#CF523C] disabled:opacity-50"
+                  >
+                    {submitting ? 'Scoring...' : 'Check answer'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-[#58615C]">No exercises available for this filter.</p>
+            )}
+          </div>
+
+          {/* Attempt History */}
+          <div className="rounded-xl border border-[#E4DCD0] bg-white p-6 dark:border-[#2C322E] dark:bg-[#1E2220]">
+            <h3 className="text-base font-semibold">Attempt history</h3>
+            {workspace.exerciseAttempts.length === 0 ? (
+              <p className="mt-2 text-sm text-[#58615C] dark:text-[#AEB5B0]">
+                Scored attempts will appear here once you complete your first exercise.
+              </p>
+            ) : (
+              <div className="mt-3 divide-y divide-[#EDE6DA] dark:divide-[#2C322E]">
+                {workspace.exerciseAttempts.slice(0, 8).map((att) => (
+                  <div key={att.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5 text-sm">
+                    <div className="min-w-0">
+                      <span className="font-medium">{att.exerciseTitle}</span>
+                      <span className="ml-2 text-xs text-[#58615C] dark:text-[#98A09B]">
+                        {att.language} · {TYPE_LABELS[att.exerciseType]}
+                      </span>
+                    </div>
+                    <span className={`font-mono text-xs font-semibold tabular-nums ${att.correct ? 'text-[#268D6D] dark:text-[#4BB894]' : 'text-[#C94C35] dark:text-[#F59A89]'}`}>
+                      {att.score}/{att.maxScore} pts · {att.correct ? 'Pass' : 'Retry'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
