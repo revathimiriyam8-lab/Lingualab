@@ -86,3 +86,46 @@ export default function App() {
       onLogout={handleLogout}
       onLogTimerMinutes={handleLogTimerMinutes}
     >
+      {activeTab === 'dashboard' && (
+        <DashboardView
+          workspace={workspace}
+          onNavigate={setActiveTab}
+          onOpenCourse={(courseId) => {
+            setSelectedCourseId(courseId);
+            setActiveTab('courses');
+          }}
+        />
+      )}
+      {activeTab === 'courses' && (
+        <CoursesView
+          workspace={workspace}
+          selectedCourseId={selectedCourseId}
+          onSelectCourse={setSelectedCourseId}
+          onUpdateWorkspace={setWorkspace}
+        />
+      )}
+      {activeTab === 'vocabulary' && (
+        <VocabularyView workspace={workspace} onUpdateWorkspace={setWorkspace} />
+      )}
+      {activeTab === 'grammar' && (
+        <GrammarView workspace={workspace} onUpdateWorkspace={setWorkspace} />
+      )}
+      {activeTab === 'exercises' && (
+        <ExercisesView workspace={workspace} onUpdateWorkspace={setWorkspace} />
+      )}
+      {activeTab === 'listening' && (
+        <ListeningView workspace={workspace} onUpdateWorkspace={setWorkspace} />
+      )}
+      {activeTab === 'pronunciation' && (
+        <PronunciationView workspace={workspace} onUpdateWorkspace={setWorkspace} />
+      )}
+      {activeTab === 'planner' && (
+        <PlannerView workspace={workspace} onUpdateWorkspace={setWorkspace} />
+      )}
+      {activeTab === 'analytics' && <AnalyticsView workspace={workspace} />}
+      {activeTab === 'settings' && (
+        <SettingsView workspace={workspace} onUpdateWorkspace={setWorkspace} />
+      )}
+    </WorkspaceShell>
+  );
+}
