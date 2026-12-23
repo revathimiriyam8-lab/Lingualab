@@ -118,3 +118,62 @@ export function LandingPage({ catalog, onOpenAuth }: LandingPageProps) {
             </div>
 
             <div className="lg:col-span-6">
+              <div className="relative h-full min-h-[290px] overflow-hidden rounded-2xl border border-[#E4DCD0] bg-[#F2ECE3] dark:border-[#2E3430] dark:bg-[#232724]">
+                <img
+                  src={STUDIO_IMAGES.hero}
+                  alt="Warm sunlit study desk with an open notebook, coral mug, and sage eucalyptus"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1F2421]/80 via-[#1F2421]/30 to-transparent p-6 text-white">
+                  <p className="text-sm font-medium text-white/90">Today’s quiet practice routine</p>
+                  <p className="mt-1 font-display text-xl font-semibold">
+                    Read · Listen · Drill · Reflect
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Full-width quiet KPI strip below hero */}
+          <div className="mt-12 grid grid-cols-2 gap-6 border-y border-[#E4DCD0] py-7 sm:grid-cols-4 dark:border-[#2B312D]">
+            <div>
+              <p className="font-mono text-2xl font-semibold tabular-nums text-[#1F2421] dark:text-[#F2EFE9]">
+                {counts?.languages ?? 6}
+              </p>
+              <p className="mt-1 text-sm text-[#58615C] dark:text-[#AEB5B0]">Language courses</p>
+            </div>
+            <div>
+              <p className="font-mono text-2xl font-semibold tabular-nums text-[#1F2421] dark:text-[#F2EFE9]">
+                {counts?.lessons ?? 12}+
+              </p>
+              <p className="mt-1 text-sm text-[#58615C] dark:text-[#AEB5B0]">Structured lessons</p>
+            </div>
+            <div>
+              <p className="font-mono text-2xl font-semibold tabular-nums text-[#1F2421] dark:text-[#F2EFE9]">
+                6
+              </p>
+              <p className="mt-1 text-sm text-[#58615C] dark:text-[#AEB5B0]">Interactive exercise types</p>
+            </div>
+            <div>
+              <p className="font-mono text-2xl font-semibold tabular-nums text-[#268D6D] dark:text-[#4BB894]">
+                100%
+              </p>
+              <p className="mt-1 text-sm text-[#58615C] dark:text-[#AEB5B0]">Local JSON persistence</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Languages Section */}
+        <section id="languages" className="mx-auto max-w-6xl px-6 py-16">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Language library</h2>
+              <p className="mt-2 max-w-xl text-base text-[#58615C] dark:text-[#AEB5B0]">
+                Start with curated tracks for Spanish, French, Japanese, German, Hindi, or English—or build your own custom course.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('register')}
+              className="whitespace-nowrap self-start text-sm font-semibold text-[#E8644C] hover:underline sm:self-auto"
