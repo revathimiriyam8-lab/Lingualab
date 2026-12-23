@@ -192,3 +192,67 @@ export function ExercisesView({ workspace, onUpdateWorkspace }: ExercisesViewPro
                         </p>
                       ) : (
                         <div className="flex flex-wrap gap-2">
+                          {orderedTokens.map((tok, i) => (
+                            <button
+                              key={`${tok}-${i}`}
+                              type="button"
+                              onClick={() => setOrderedTokens((prev) => prev.filter((_, idx) => idx !== i))}
+                              className="rounded-lg bg-[#1F2421] px-3 py-1.5 text-sm font-medium text-white dark:bg-[#F2EFE9] dark:text-[#1F2421]"
+                            >
+                              {tok}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {remainingTokens.map((tok, i) => (
+                        <button
+                          key={`${tok}-pool-${i}`}
+                          type="button"
+                          onClick={() => setOrderedTokens((prev) => [...prev, tok])}
+                          className="rounded-lg border border-[#DCD3C6] bg-white px-3.5 py-2 text-sm font-medium hover:bg-[#F2ECE3] dark:border-[#3A403C] dark:bg-[#232825]"
+                        >
+                          {tok}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {active.type === 'matching' && active.matchingPairs && (
+                  <div className="space-y-3">
+                    {active.matchingPairs.map((pair) => (
+                      <div key={pair.id} className="grid items-center gap-3 rounded-lg border border-[#E4DCD0] p-3 sm:grid-cols-2 dark:border-[#303632]">
+                        <span className="font-display text-base font-semibold">{pair.left}</span>
+                        <select
+                          aria-label={`Match for ${pair.left}`}
+                          value={matches[pair.id] ?? ''}
+                          onChange={(e) => setMatches((prev) => ({ ...prev, [pair.id]: e.target.value }))}
+                          className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+                        >
+                          <option value="">Choose meaning...</option>
+                          {(active.matchingRightChoices ?? []).map((choice) => (
+                            <option key={choice} value={choice}>{choice}</option>
+                          ))}
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {feedback && (
+                  <div
+                    className={`rounded-lg border p-4 text-sm ${
+                      feedback.correct
+                        ? 'border-[#268D6D]/40 bg-[#E5F4EE] text-[#1A5945] dark:bg-[#1D3029] dark:text-[#A8DFCA]'
+                        : 'border-[#E8644C]/40 bg-[#FCECE8] text-[#9D2E1A] dark:bg-[#3A221D] dark:text-[#F8B4A7]'
+                    }`}
+                  >
+                    <p className="flex items-center gap-2 font-semibold">
+                      {feedback.correct ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
+                      {feedback.correct ? `Correct! +${feedback.points} points` : 'Not quite right'}
+                    </p>
+                    <p className="mt-1">{feedback.explanation}</p>
+                    {!feedback.correct && (
+                      <p className="mt-1 font-mono text-xs">Accepted answer: {feedback.expected}</p>
