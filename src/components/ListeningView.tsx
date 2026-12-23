@@ -112,3 +112,59 @@ export function ListeningView({ workspace, onUpdateWorkspace }: ListeningViewPro
 
       {/* Player + transcript + questions */}
       <div className="space-y-6 rounded-xl border border-[#E4DCD0] bg-white p-6 lg:col-span-8 dark:border-[#2C322E] dark:bg-[#1E2220]">
+        {active && (
+          <>
+            <div>
+              <p className="text-xs font-medium text-[#268D6D] dark:text-[#4BB894]">
+                {active.language} · {active.level} · Local audio file
+              </p>
+              <h2 className="mt-1 text-2xl font-bold">{active.title}</h2>
+              <p className="mt-1.5 text-sm text-[#58615C] dark:text-[#AEB5B0]">{active.scenario}</p>
+            </div>
+
+            {/* Real HTML5 Local Audio Player */}
+            <div className="rounded-xl border border-[#E4DCD0] bg-[#FAF7F2] p-5 dark:border-[#303632] dark:bg-[#161917]">
+              <audio
+                ref={audioRef}
+                src={active.audioFile}
+                preload="metadata"
+                onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+                onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || active.durationSeconds)}
+                onEnded={() => setIsPlaying(false)}
+              />
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={togglePlay}
+                  aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E8644C] text-white transition-colors hover:bg-[#CF523C]"
+                >
+                  {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="ml-0.5 h-5 w-5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleReplay}
+                  aria-label="Replay from start"
+                  className="rounded-lg border border-[#DCD3C6] p-2.5 text-[#58615C] hover:bg-white dark:border-[#3A403C] dark:text-[#AEB5B0]"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </button>
+                <div className="min-w-[160px] flex-1">
+                  <input
+                    type="range"
+                    aria-label="Seek audio position"
+                    min={0}
+                    max={duration || active.durationSeconds || 1}
+                    step={0.1}
+                    value={currentTime}
+                    onChange={(e) => {
+                      const next = Number(e.target.value);
+                      setCurrentTime(next);
+                      if (audioRef.current) audioRef.current.currentTime = next;
+                    }}
+                    className="audio-scrubber w-full cursor-pointer"
+                  />
+                  <div className="mt-1 flex justify-between font-mono text-xs tabular-nums text-[#58615C] dark:text-[#98A09B]">
+                    <span>{currentTime.toFixed(1)}s</span>
+                    <span>{(duration || active.durationSeconds).toFixed(1)}s</span>
+                  </div>
