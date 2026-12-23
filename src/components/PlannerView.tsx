@@ -239,3 +239,63 @@ export function PlannerView({ workspace, onUpdateWorkspace }: PlannerViewProps) 
                     <span className="font-display font-semibold">{w.word}</span>
                     <span className="ml-2 text-xs text-[#58615C] dark:text-[#98A09B]">{w.translation}</span>
                   </div>
+                  <span className="text-xs text-[#C94C35] dark:text-[#F59A89]">
+                    {w.language} · {w.status}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="rounded-xl border border-[#E4DCD0] bg-white p-6 lg:col-span-6 dark:border-[#2C322E] dark:bg-[#1E2220]">
+          <h3 className="text-base font-semibold">Log offline study time</h3>
+          <form onSubmit={handleQuickLog} className="mt-3 grid gap-3 sm:grid-cols-12">
+            <input
+              type="number"
+              min={1}
+              max={240}
+              value={logMins}
+              onChange={(e) => setLogMins(Number(e.target.value))}
+              className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 font-mono text-sm tabular-nums sm:col-span-3 dark:border-[#373D39] dark:bg-[#161917]"
+            />
+            <select
+              value={logLang}
+              onChange={(e) => setLogLang(e.target.value)}
+              className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm sm:col-span-4 dark:border-[#373D39] dark:bg-[#161917]"
+            >
+              {languages.map((l) => (
+                <option key={l} value={l}>{l}</option>
+              ))}
+            </select>
+            <input
+              value={logDetail}
+              onChange={(e) => setLogDetail(e.target.value)}
+              placeholder="What did you practice?"
+              className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm sm:col-span-5 dark:border-[#373D39] dark:bg-[#161917]"
+            />
+            <button
+              type="submit"
+              className="rounded-lg bg-[#268D6D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E7358] sm:col-span-12"
+            >
+              Log study session
+            </button>
+          </form>
+
+          {workspace.studyLogs.length > 0 && (
+            <div className="mt-4 divide-y divide-[#EDE6DA] border-t border-[#EDE6DA] dark:divide-[#2C322E] dark:border-[#2C322E]">
+              {workspace.studyLogs.slice(0, 4).map((log) => (
+                <div key={log.id} className="flex items-baseline justify-between gap-2 py-2 text-xs">
+                  <span className="truncate text-[#4C544F] dark:text-[#C5CBC7]">{log.detail}</span>
+                  <span className="shrink-0 font-mono tabular-nums text-[#58615C] dark:text-[#98A09B]">
+                    {log.minutes} min · {log.date}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
