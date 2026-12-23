@@ -432,3 +432,75 @@ export function VocabularyView({ workspace, onUpdateWorkspace }: VocabularyViewP
           </div>
         ) : (
           <div className="rounded-xl border border-dashed border-[#D4CBBF] p-10 text-center text-sm text-[#58615C] dark:border-[#3A403C] dark:text-[#AEB5B0]">
+            No words match your current filter. Adjust filters or add a new word.
+          </div>
+        )
+      ) : filtered.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-[#D4CBBF] p-10 text-center text-sm text-[#58615C] dark:border-[#3A403C] dark:text-[#AEB5B0]">
+          No vocabulary words match your search yet.
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-[#E4DCD0] bg-white dark:border-[#2C322E] dark:bg-[#1E2220]">
+          <table className="w-full min-w-[700px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-[#E4DCD0] text-xs font-medium text-[#58615C] dark:border-[#2C322E] dark:text-[#98A09B]">
+                <th className="px-5 py-3">Word</th>
+                <th className="px-4 py-3">Translation</th>
+                <th className="px-4 py-3">Details</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EDE6DA] dark:divide-[#292F2B]">
+              {filtered.map((item) => (
+                <tr key={item.id} className="transition-colors hover:bg-[#FAF7F2] dark:hover:bg-[#232825]">
+                  <td className="px-5 py-3.5 align-top">
+                    <p className="font-display text-base font-semibold">{item.word}</p>
+                    {item.phonetic && (
+                      <p className="font-mono text-xs text-[#757D78] dark:text-[#98A09B]">{item.phonetic}</p>
+                    )}
+                  </td>
+                  <td className="px-4 py-3.5 align-top">
+                    <p className="font-medium">{item.translation}</p>
+                    {item.exampleSentence && (
+                      <p className="mt-0.5 text-xs text-[#58615C] dark:text-[#98A09B]">{item.exampleSentence}</p>
+                    )}
+                  </td>
+                  <td className="px-4 py-3.5 align-top text-xs text-[#58615C] dark:text-[#98A09B]">
+                    {item.language} · {item.partOfSpeech} · {item.topic} · {item.difficulty}
+                  </td>
+                  <td className="px-4 py-3.5 align-top">
+                    <select
+                      aria-label={`Status for ${item.word}`}
+                      value={item.status}
+                      onChange={(e) => markStatus(item.id, e.target.value as VocabStatus)}
+                      className={`rounded-md border border-[#E4DCD0] bg-transparent px-2 py-1 text-xs font-medium dark:border-[#373D39] ${STATUS_TEXT_CLASS[item.status]}`}
+                    >
+                      <option value="new">New</option>
+                      <option value="learning">Learning</option>
+                      <option value="difficult">Difficult</option>
+                      <option value="mastered">Mastered</option>
+                    </select>
+                  </td>
+                  <td className="px-4 py-3.5 text-right align-top">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const ws = await api.deleteVocab(item.id);
+                        onUpdateWorkspace(ws);
+                      }}
+                      aria-label={`Delete ${item.word}`}
+                      className="rounded p-1.5 text-[#757D78] hover:bg-[#FCECE8] hover:text-[#B83E29] dark:hover:bg-[#3A221D]"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
