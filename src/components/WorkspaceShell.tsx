@@ -196,3 +196,69 @@ export function WorkspaceShell({
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-[#E4DCD0] bg-[#F7F3EC] lg:block dark:border-[#2B312D] dark:bg-[#1B1F1D]">
         {sidebarContent}
+      </aside>
+
+      {/* Mobile drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-[#1F2421]/45"
+            onClick={() => setDrawerOpen(false)}
+            aria-hidden="true"
+          />
+          <aside className="relative z-10 h-full w-64 border-r border-[#E4DCD0] bg-[#F7F3EC] dark:border-[#2B312D] dark:bg-[#1B1F1D]">
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Main viewport */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#E4DCD0] bg-[#FAF7F2]/95 px-5 backdrop-blur-sm lg:px-8 dark:border-[#2B312D] dark:bg-[#161917]/95">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open navigation menu"
+              className="rounded-lg p-2 text-[#58615C] hover:bg-[#F2ECE3] lg:hidden dark:text-[#AEB5B0] dark:hover:bg-[#262B28]"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <h1 className="truncate text-lg font-semibold tracking-tight sm:text-xl">
+              {TAB_TITLES[activeTab]}
+            </h1>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="flex items-center gap-1.5 rounded-lg border border-[#E4DCD0] bg-white px-2.5 py-1.5 dark:border-[#303632] dark:bg-[#1E2220]">
+              <span className="font-mono text-xs font-medium tabular-nums text-[#1F2421] dark:text-[#F2EFE9]">
+                {formatTimer(elapsedSec)}
+              </span>
+              <button
+                type="button"
+                onClick={() => setTimerRunning((r) => !r)}
+                aria-label={timerRunning ? 'Pause study timer' : 'Start study timer'}
+                className="rounded p-1 text-[#268D6D] hover:bg-[#E5F4EE] dark:text-[#4BB894] dark:hover:bg-[#21332C]"
+              >
+                {timerRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              </button>
+              {elapsedSec >= 5 && (
+                <button
+                  type="button"
+                  onClick={handleSaveTimer}
+                  className="whitespace-nowrap rounded bg-[#E8644C] px-2 py-0.5 text-xs font-medium text-white hover:bg-[#CF523C]"
+                >
+                  Log
+                </button>
+              )}
+            </div>
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-7 lg:px-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
