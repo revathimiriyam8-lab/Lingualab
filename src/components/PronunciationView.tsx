@@ -120,3 +120,64 @@ export function PronunciationView({ workspace, onUpdateWorkspace }: Pronunciatio
               <div className="mt-2 flex flex-wrap items-baseline gap-4">
                 <h2 className="font-display text-4xl font-bold tracking-tight">{active.word}</h2>
                 <span className="font-mono text-lg text-[#58615C] dark:text-[#AEB5B0]">{active.ipa}</span>
+              </div>
+              <p className="mt-1 text-sm text-[#58615C] dark:text-[#AEB5B0]">{active.translation}</p>
+            </div>
+
+            {/* Syllable Stress Visualizer */}
+            <div>
+              <h3 className="text-sm font-semibold">Syllable rhythm & stress</h3>
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                {active.syllables.map((syl, idx) => {
+                  const stressed = idx === active.stressedIndex;
+                  return (
+                    <div
+                      key={`${syl}-${idx}`}
+                      className={`rounded-lg border px-4 py-2.5 font-mono text-base ${
+                        stressed
+                          ? 'border-[#E8644C] bg-[#FCECE8] font-bold text-[#A5311E] dark:bg-[#38231F] dark:text-[#F8B4A7]'
+                          : 'border-[#E4DCD0] bg-[#FAF7F2] text-[#4C544F] dark:border-[#303632] dark:bg-[#161917] dark:text-[#C5CBC7]'
+                      }`}
+                    >
+                      {syl}
+                      {stressed && <span className="ml-2 text-xs font-sans font-medium">(stress)</span>}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Tips */}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] p-4 dark:border-[#303632] dark:bg-[#161917]">
+                <h4 className="text-sm font-semibold text-[#268D6D] dark:text-[#4BB894]">Articulation tip</h4>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#4C544F] dark:text-[#C9CECA]">{active.mouthTip}</p>
+              </div>
+              <div className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] p-4 dark:border-[#303632] dark:bg-[#161917]">
+                <h4 className="text-sm font-semibold text-[#B9771E] dark:text-[#E5B060]">Watch out for</h4>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#4C544F] dark:text-[#C9CECA]">{active.commonPitfall}</p>
+              </div>
+            </div>
+
+            {/* Practice Phrase */}
+            <div className="border-t border-[#EDE6DA] pt-5 dark:border-[#2C322E]">
+              <p className="text-xs font-medium text-[#58615C] dark:text-[#98A09B]">Practice phrase</p>
+              <p className="mt-1 font-display text-xl font-semibold">{active.practicePhrase}</p>
+              <p className="mt-0.5 text-sm text-[#58615C] dark:text-[#AEB5B0]">{active.phraseTranslation}</p>
+            </div>
+
+            {/* Local Voice Recorder */}
+            <div className="rounded-xl border border-[#E4DCD0] bg-[#FAF7F2] p-5 dark:border-[#303632] dark:bg-[#161917]">
+              <h3 className="text-sm font-semibold">Self-listening voice recorder</h3>
+              <p className="mt-1 text-xs text-[#58615C] dark:text-[#98A09B]">
+                Audio stays purely inside your browser memory for immediate self-comparison. No automated speech scoring or external upload is performed.
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                {!recording ? (
+                  <button
+                    type="button"
+                    onClick={startRecording}
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#E8644C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#CF523C]"
+                  >
+                    <Mic className="h-4 w-4" />
