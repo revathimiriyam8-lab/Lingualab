@@ -58,3 +58,63 @@ export function LandingPage({ catalog, onOpenAuth }: LandingPageProps) {
             <a href="#languages" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#1F2421] dark:hover:text-white">
               Languages
             </a>
+            <a href="#modules" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#1F2421] dark:hover:text-white">
+              Modules
+            </a>
+            <a href="#practice" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#1F2421] dark:hover:text-white">
+              Practice
+            </a>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('login')}
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#1F2421] dark:hover:text-white"
+            >
+              Log In
+            </button>
+          </nav>
+
+          <button
+            type="button"
+            onClick={() => onOpenAuth('register')}
+            className="whitespace-nowrap shrink-0 rounded-lg bg-[#E8644C] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#CF523C]"
+          >
+            Get Started
+          </button>
+        </div>
+      </header>
+
+      <main id="top">
+        {/* Hero Split */}
+        <section className="mx-auto max-w-6xl px-6 pb-14 pt-12 lg:pb-20 lg:pt-16">
+          <div className="grid items-stretch gap-10 lg:grid-cols-12">
+            <div className="flex flex-col justify-center lg:col-span-6">
+              <p className="text-sm font-medium text-[#268D6D] dark:text-[#4BB894]">
+                Self-paced language studio · Local & private
+              </p>
+              <h1 className="mt-4 max-w-xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">
+                Steady fluency across six living languages.
+              </h1>
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-[#58615C] dark:text-[#B6BCB8]">
+                LinguaLab brings structured lessons, flashcards, grammar notes, interactive drills, local listening audio, and voice practice together—with zero external accounts or API keys required.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('register')}
+                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#E8644C] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#CF523C]"
+                >
+                  Get Started
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('login')}
+                  className="whitespace-nowrap rounded-lg border border-[#D4CBBF] px-5 py-3 text-sm font-semibold text-[#1F2421] transition-colors hover:bg-[#F2ECE3] dark:border-[#3A403C] dark:text-[#F2EFE9] dark:hover:bg-[#252A27]"
+                >
+                  Log In
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
