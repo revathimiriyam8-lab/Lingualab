@@ -181,3 +181,63 @@ export function PronunciationView({ workspace, onUpdateWorkspace }: Pronunciatio
                     className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#E8644C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#CF523C]"
                   >
                     <Mic className="h-4 w-4" />
+                    Record voice
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={stopRecording}
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#1F2421] px-4 py-2 text-sm font-semibold text-white dark:bg-[#F2EFE9] dark:text-[#1F2421]"
+                  >
+                    <Square className="h-4 w-4 fill-current" />
+                    Stop recording
+                  </button>
+                )}
+
+                {recordedUrl && !recording && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => playbackRef.current?.play()}
+                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#268D6D] px-3.5 py-2 text-sm font-medium text-[#268D6D] hover:bg-[#E5F4EE] dark:text-[#4BB894]"
+                    >
+                      <Play className="h-4 w-4" />
+                      Play recording
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        URL.revokeObjectURL(recordedUrl);
+                        setRecordedUrl(null);
+                      }}
+                      aria-label="Discard recording"
+                      className="rounded-lg border border-[#DCD3C6] p-2 text-[#58615C] hover:bg-[#FCECE8] hover:text-[#B83E29] dark:border-[#3A403C]"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </>
+                )}
+
+                <button
+                  type="button"
+                  onClick={logPractice}
+                  className="ml-auto whitespace-nowrap rounded-lg border border-[#DCD3C6] px-3.5 py-2 text-xs font-medium hover:bg-[#F2ECE3] dark:border-[#3A403C]"
+                >
+                  Log 5 min practice
+                </button>
+              </div>
+
+              {recordedUrl && (
+                <audio ref={playbackRef} src={recordedUrl} controls className="mt-4 w-full" />
+              )}
+
+              {micError && (
+                <p className="mt-3 text-xs text-[#B83E29] dark:text-[#F59A89]">{micError}</p>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
