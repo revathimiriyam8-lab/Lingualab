@@ -168,3 +168,60 @@ export function ListeningView({ workspace, onUpdateWorkspace }: ListeningViewPro
                     <span>{currentTime.toFixed(1)}s</span>
                     <span>{(duration || active.durationSeconds).toFixed(1)}s</span>
                   </div>
+                </div>
+                <div className="flex items-center gap-1 rounded-lg bg-[#F2ECE3] p-1 dark:bg-[#232825]">
+                  {[0.75, 1, 1.25].map((rate) => (
+                    <button
+                      key={rate}
+                      type="button"
+                      onClick={() => setPlaybackRate(rate)}
+                      className={`rounded px-2 py-1 font-mono text-xs tabular-nums transition-colors ${
+                        playbackRate === rate
+                          ? 'bg-white font-semibold text-[#1F2421] shadow-sm dark:bg-[#161917] dark:text-[#F2EFE9]'
+                          : 'text-[#58615C] dark:text-[#AEB5B0]'
+                      }`}
+                    >
+                      {rate}×
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <p className="mt-3 text-xs text-[#58615C] dark:text-[#98A09B]">{active.audioNote}</p>
+            </div>
+
+            {/* Transcript */}
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-base font-semibold">Transcript</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowTranscript((v) => !v)}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#268D6D] hover:underline dark:text-[#4BB894]"
+                >
+                  {showTranscript ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  {showTranscript ? 'Hide text' : 'Show text'}
+                </button>
+              </div>
+              {showTranscript && (
+                <div className="mt-3 divide-y divide-[#EDE6DA] border-y border-[#EDE6DA] dark:divide-[#2C322E] dark:border-[#2C322E]">
+                  {active.transcript.map((line, i) => (
+                    <div key={`${line.speaker}-${i}`} className="py-3.5">
+                      <p className="text-xs font-semibold text-[#E8644C]">{line.speaker}</p>
+                      <p className="mt-1 font-display text-lg font-medium">{line.text}</p>
+                      {line.romanization && (
+                        <p className="mt-0.5 font-mono text-xs text-[#58615C] dark:text-[#98A09B]">{line.romanization}</p>
+                      )}
+                      <p className="mt-1 text-sm text-[#58615C] dark:text-[#AEB5B0]">{line.translation}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Comprehension Questions */}
+            <div className="space-y-4">
+              <h3 className="text-base font-semibold">Comprehension check</h3>
+              {active.questions.map((q) => {
+                const graded = result?.results.find((r) => r.questionId === q.id);
+                return (
+                  <div key={q.id} className="rounded-lg border border-[#E4DCD0] p-4 dark:border-[#2C322E]">
