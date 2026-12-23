@@ -302,3 +302,63 @@ export function DashboardView({ workspace, onNavigate, onOpenCourse }: Dashboard
                   <CourseArtwork course={course} className="aspect-[16/9] w-full" />
                   <div className="p-4">
                     <div className="flex items-center justify-between gap-2 text-xs text-[#58615C] dark:text-[#98A09B]">
+                      <span>{course.language} · {course.level}</span>
+                      <span className="font-mono tabular-nums">{done}/{cLessons.length} lessons</span>
+                    </div>
+                    <p className="mt-1.5 font-display text-base font-semibold">{course.title}</p>
+                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#F2ECE3] dark:bg-[#2C322E]">
+                      <div
+                        className="h-full rounded-full bg-[#268D6D] transition-all duration-300"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Words to revisit */}
+      {dueWords.length > 0 && (
+        <section className="rounded-xl border border-[#E4DCD0] bg-white p-6 dark:border-[#2C322E] dark:bg-[#1E2220]">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-lg font-semibold">Words flagged for revision</h3>
+            <button
+              type="button"
+              onClick={() => onNavigate('vocabulary')}
+              className="text-sm font-medium text-[#268D6D] hover:underline dark:text-[#4BB894]"
+            >
+              Open Vocabulary Studio
+            </button>
+          </div>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {dueWords.map((word) => (
+              <div key={word.id} className="border-t border-[#EDE6DA] pt-3 dark:border-[#2E3430]">
+                <div className="flex items-center justify-between gap-2 text-xs text-[#58615C] dark:text-[#98A09B]">
+                  <span>{word.language}</span>
+                  <span className={word.status === 'difficult' ? 'text-[#C94C35] dark:text-[#F59A89]' : 'text-[#B9771E] dark:text-[#E5B060]'}>
+                    {word.status === 'difficult' ? 'Difficult' : 'Learning'}
+                  </span>
+                </div>
+                <p className="mt-1 font-display text-lg font-semibold">{word.word}</p>
+                <p className="mt-0.5 text-sm text-[#58615C] dark:text-[#AEB5B0]">{word.translation}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 flex items-center gap-4 text-xs text-[#757D78] dark:text-[#8E9691]">
+            <span className="inline-flex items-center gap-1">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[#268D6D]" />
+              {stats.masteredVocabCount} mastered
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Bookmark className="h-3.5 w-3.5 text-[#E8644C]" />
+              {bookmarkedLessonIds.length} bookmarked lessons
+            </span>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
