@@ -70,3 +70,75 @@ export function SettingsView({ workspace, onUpdateWorkspace }: SettingsViewProps
     }
   }
 
+  return (
+    <div className="max-w-3xl space-y-6">
+      <form
+        onSubmit={handleSave}
+        className="space-y-6 rounded-xl border border-[#E4DCD0] bg-white p-6 dark:border-[#2C322E] dark:bg-[#1E2220]"
+      >
+        <div>
+          <h2 className="text-lg font-semibold">Profile & learning preferences</h2>
+          <p className="mt-1 text-sm text-[#58615C] dark:text-[#AEB5B0]">
+            Account email: {user.email}
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="set-name" className="block text-sm font-medium">Display name</label>
+            <input
+              id="set-name"
+              required
+              minLength={2}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="mt-1.5 w-full rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3.5 py-2.5 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+            />
+          </div>
+          <div>
+            <label htmlFor="set-lang" className="block text-sm font-medium">Preferred language</label>
+            <select
+              id="set-lang"
+              value={preferredLanguage}
+              onChange={(e) => setPreferredLanguage(e.target.value)}
+              className="mt-1.5 w-full rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3.5 py-2.5 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+            >
+              {languages.map((lang) => (
+                <option key={lang} value={lang}>{lang}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="set-goal" className="block text-sm font-medium">
+            Daily learning target: <span className="font-mono tabular-nums">{dailyGoalMinutes} min</span>
+          </label>
+          <input
+            id="set-goal"
+            type="range"
+            min={5}
+            max={120}
+            step={5}
+            value={dailyGoalMinutes}
+            onChange={(e) => setDailyGoalMinutes(Number(e.target.value))}
+            className="audio-scrubber mt-2 w-full"
+          />
+          <div className="mt-1 flex justify-between font-mono text-xs text-[#757D78] dark:text-[#8E9691]">
+            <span>5 min</span>
+            <span>60 min</span>
+            <span>120 min</span>
+          </div>
+        </div>
+
+        <div>
+          <p className="text-sm font-medium">Appearance</p>
+          <div className="mt-2 inline-flex rounded-lg bg-[#F2ECE3] p-1 dark:bg-[#232825]">
+            <button
+              type="button"
+              onClick={async () => {
+                setTheme('light');
+                const ws = await api.updateSettings({ theme: 'light' });
+                onUpdateWorkspace(ws);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium transition-colors ${
