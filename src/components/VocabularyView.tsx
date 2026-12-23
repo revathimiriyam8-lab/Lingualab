@@ -71,3 +71,75 @@ export function VocabularyView({ workspace, onUpdateWorkspace }: VocabularyViewP
     if (shuffleSeed > 0) {
       let s = shuffleSeed;
       for (let i = items.length - 1; i > 0; i--) {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        const j = s % (i + 1);
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+    }
+    return items;
+  }, [filtered, shuffleSeed]);
+
+  const safeIndex = deck.length > 0 ? Math.min(cardIndex, deck.length - 1) : 0;
+  const activeCard = deck[safeIndex] ?? null;
+
+  async function handleAddWord(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    try {
+      const ws = await api.addVocab({
+        language: wLang,
+        word: wWord.trim(),
+        phonetic: wPhonetic.trim(),
+        translation: wTranslation.trim(),
+        definition: wDef.trim() || wTranslation.trim(),
+        exampleSentence: wExample.trim(),
+        exampleTranslation: wExampleTrans.trim(),
+        partOfSpeech: wPos,
+        topic: wTopic.trim() || 'Daily Life',
+        difficulty: wDiff,
+        status: 'new',
+      });
+      onUpdateWorkspace(ws);
+      setShowAdd(false);
+      setWWord(''); setWPhonetic(''); setWTranslation(''); setWDef(''); setWExample(''); setWExampleTrans('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to save word.');
+    }
+  }
+
+  async function markStatus(id: string, status: VocabStatus, fromFlashcard = false) {
+    const ws = await api.updateVocab(id, { status, fromFlashcard });
+    onUpdateWorkspace(ws);
+    if (fromFlashcard && deck.length > 1) {
+      setFlipped(false);
+      setCardIndex((prev) => (prev + 1) % deck.length);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-1 rounded-lg bg-[#F2ECE3] p-1 dark:bg-[#232825]">
+          <button
+            type="button"
+            onClick={() => setMode('list')}
+            className={`whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
+              mode === 'list'
+                ? 'bg-white text-[#1F2421] shadow-sm dark:bg-[#161917] dark:text-[#F2EFE9]'
+                : 'text-[#58615C] hover:text-[#1F2421] dark:text-[#AEB5B0]'
+            }`}
+          >
+            Word list
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode('flashcards');
+              setFlipped(false);
+            }}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
+              mode === 'flashcards'
+                ? 'bg-white text-[#1F2421] shadow-sm dark:bg-[#161917] dark:text-[#F2EFE9]'
+                : 'text-[#58615C] hover:text-[#1F2421] dark:text-[#AEB5B0]'
+            }`}
