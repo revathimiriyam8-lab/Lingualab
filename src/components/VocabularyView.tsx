@@ -288,3 +288,75 @@ export function VocabularyView({ workspace, onUpdateWorkspace }: VocabularyViewP
             <input
               value={wExample}
               onChange={(e) => setWExample(e.target.value)}
+              placeholder="Example sentence"
+              className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+            />
+            <input
+              value={wExampleTrans}
+              onChange={(e) => setWExampleTrans(e.target.value)}
+              placeholder="Example translation"
+              className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-3 py-2 text-sm dark:border-[#373D39] dark:bg-[#161917]"
+            />
+          </div>
+          {error && <p className="text-sm text-[#B83E29]">{error}</p>}
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setShowAdd(false)} className="rounded-lg border border-[#DCD3C6] px-4 py-2 text-sm dark:border-[#3A403C]">
+              Cancel
+            </button>
+            <button type="submit" className="rounded-lg bg-[#E8644C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#CF523C]">
+              Save word
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Flashcard Mode */}
+      {mode === 'flashcards' ? (
+        activeCard ? (
+          <div className="mx-auto max-w-xl space-y-5">
+            <div className="flex items-center justify-between text-xs text-[#58615C] dark:text-[#98A09B]">
+              <span className="font-mono tabular-nums">
+                Card {safeIndex + 1} / {deck.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setShuffleSeed((s) => s + 1);
+                  setCardIndex(0);
+                  setFlipped(false);
+                }}
+                className="inline-flex items-center gap-1.5 font-medium hover:text-[#1F2421] dark:hover:text-white"
+              >
+                <Shuffle className="h-3.5 w-3.5" />
+                Shuffle deck
+              </button>
+            </div>
+
+            <div className="card-flip-perspective">
+              <button
+                type="button"
+                onClick={() => setFlipped((f) => !f)}
+                className={`card-flip-inner relative block h-72 w-full cursor-pointer text-left ${flipped ? 'is-flipped' : ''}`}
+                aria-label="Flip flashcard"
+              >
+                {/* Front */}
+                <div className="card-flip-face absolute inset-0 flex flex-col justify-between rounded-2xl border border-[#E4DCD0] bg-white p-7 dark:border-[#2C322E] dark:bg-[#1E2220]">
+                  <div className="flex items-center justify-between text-xs text-[#58615C] dark:text-[#98A09B]">
+                    <span>{activeCard.language} · {activeCard.partOfSpeech} · {activeCard.topic}</span>
+                    <span className={STATUS_TEXT_CLASS[activeCard.status]}>{STATUS_LABELS[activeCard.status]}</span>
+                  </div>
+                  <div className="text-center">
+                    <p className="font-display text-4xl font-bold tracking-tight">{activeCard.word}</p>
+                    {activeCard.phonetic && (
+                      <p className="mt-2 font-mono text-sm text-[#58615C] dark:text-[#98A09B]">{activeCard.phonetic}</p>
+                    )}
+                  </div>
+                  <p className="flex items-center justify-center gap-1.5 text-xs text-[#757D78] dark:text-[#8E9691]">
+                    <RotateCw className="h-3.5 w-3.5" />
+                    Click card to reveal translation
+                  </p>
+                </div>
+
+                {/* Back */}
+                <div className="card-flip-face card-flip-back absolute inset-0 flex flex-col justify-between rounded-2xl border border-[#268D6D]/40 bg-[#F4FAF7] p-7 dark:border-[#268D6D]/50 dark:bg-[#1B2622]">
+                  <div className="flex items-center justify-between text-xs text-[#268D6D] dark:text-[#4BB894]">
