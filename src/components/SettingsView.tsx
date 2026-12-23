@@ -142,3 +142,75 @@ export function SettingsView({ workspace, onUpdateWorkspace }: SettingsViewProps
                 onUpdateWorkspace(ws);
               }}
               className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium transition-colors ${
+                theme === 'light'
+                  ? 'bg-white text-[#1F2421] shadow-sm'
+                  : 'text-[#58615C] dark:text-[#AEB5B0]'
+              }`}
+            >
+              <Sun className="h-4 w-4" />
+              Warm cream
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                setTheme('dark');
+                const ws = await api.updateSettings({ theme: 'dark' });
+                onUpdateWorkspace(ws);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium transition-colors ${
+                theme === 'dark'
+                  ? 'bg-[#161917] text-[#F2EFE9] shadow-sm'
+                  : 'text-[#58615C] dark:text-[#AEB5B0]'
+              }`}
+            >
+              <Moon className="h-4 w-4" />
+              Deep charcoal
+            </button>
+          </div>
+        </div>
+
+        {statusMessage && (
+          <p className="rounded-lg bg-[#E5F4EE] px-3.5 py-2.5 text-sm text-[#1A5945] dark:bg-[#1D3029] dark:text-[#A8DFCA]">
+            {statusMessage}
+          </p>
+        )}
+        {error && (
+          <p className="rounded-lg bg-[#FCECE8] px-3.5 py-2.5 text-sm text-[#9D2E1A] dark:bg-[#3A221D] dark:text-[#F8B4A7]">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          className="rounded-lg bg-[#E8644C] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#CF523C]"
+        >
+          Save preferences
+        </button>
+      </form>
+
+      {/* Export / Import */}
+      <section className="rounded-xl border border-[#E4DCD0] bg-white p-6 dark:border-[#2C322E] dark:bg-[#1E2220]">
+        <h2 className="text-lg font-semibold">Import & export progress</h2>
+        <p className="mt-1 text-sm text-[#58615C] dark:text-[#AEB5B0]">
+          Download a portable JSON snapshot of your enrollments, vocabulary deck, grammar notes, and history, or restore a previous backup.
+        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleExport}
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#1F2421] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#323A35] dark:bg-[#F2EFE9] dark:text-[#1F2421]"
+          >
+            <Download className="h-4 w-4" />
+            Export JSON
+          </button>
+
+          <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[#DCD3C6] px-4 py-2.5 text-sm font-medium hover:bg-[#F2ECE3] dark:border-[#3A403C] dark:hover:bg-[#262B28]">
+            <Upload className="h-4 w-4" />
+            <span>Import JSON</span>
+            <input type="file" accept="application/json,.json" onChange={handleImport} className="sr-only" />
+          </label>
+        </div>
+      </section>
+    </div>
+  );
+}
