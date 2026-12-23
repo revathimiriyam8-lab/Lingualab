@@ -192,3 +192,51 @@ export function GrammarView({ workspace, onUpdateWorkspace }: GrammarViewProps) 
                               }`}
                             >
                               {opt}
+                            </button>
+                          ))}
+                        </div>
+                        {fb && (
+                          <p className={`mt-2.5 flex items-start gap-1.5 text-xs ${fb.correct ? 'text-[#268D6D] dark:text-[#4BB894]' : 'text-[#B83E29] dark:text-[#F59A89]'}`}>
+                            {fb.correct ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" /> : <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />}
+                            <span>{fb.correct ? 'Correct. ' : 'Try again. '}{fb.explanation}</span>
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Personal grammar notes */}
+              <div className="border-t border-[#EDE6DA] pt-5 dark:border-[#2C322E]">
+                <label htmlFor="grammar-note" className="block text-sm font-semibold">
+                  Personal notes
+                </label>
+                <textarea
+                  id="grammar-note"
+                  rows={3}
+                  value={noteDraft}
+                  onChange={(e) => setNoteDraft(e.target.value)}
+                  placeholder="Write your own examples or memory cues..."
+                  className="mt-2 w-full rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] p-3 text-sm focus:border-[#E8644C] focus:outline-none dark:border-[#303632] dark:bg-[#161917]"
+                />
+                <div className="mt-2 flex items-center justify-end gap-3">
+                  {noteSaved && <span className="text-xs text-[#268D6D] dark:text-[#4BB894]">Saved locally</span>}
+                  <button
+                    type="button"
+                    onClick={handleSaveNote}
+                    className="rounded-lg bg-[#1F2421] px-4 py-2 text-xs font-semibold text-white hover:bg-[#323A35] dark:bg-[#F2EFE9] dark:text-[#1F2421]"
+                  >
+                    Save note
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-[#58615C]">Select a grammar topic to explore.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
