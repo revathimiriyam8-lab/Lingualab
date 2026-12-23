@@ -42,3 +42,47 @@ export default function App() {
     setWorkspace(null);
     setSelectedCourseId(null);
     setActiveTab('dashboard');
+    document.documentElement.classList.remove('dark');
+  }
+
+  async function handleLogTimerMinutes(minutes: number) {
+    if (!workspace) return;
+    const ws = await api.logStudy({
+      minutes,
+      language: workspace.user.preferredLanguage,
+      category: 'review',
+      detail: 'Focused study timer session',
+    });
+    setWorkspace(ws);
+  }
+
+  if (!workspace) {
+    return (
+      <>
+        <LandingPage catalog={catalog} onOpenAuth={(mode) => setAuthModalMode(mode)} />
+        {authModalMode && (
+          <AuthModal
+            initialMode={authModalMode}
+            onClose={() => setAuthModalMode(null)}
+            onSuccess={(ws) => {
+              setWorkspace(ws);
+              setAuthModalMode(null);
+              setActiveTab('dashboard');
+            }}
+          />
+        )}
+      </>
+    );
+  }
+
+  return (
+    <WorkspaceShell
+      user={workspace.user}
+      activeTab={activeTab}
+      onSelectTab={(tab) => {
+        setActiveTab(tab);
+        if (tab !== 'courses') setSelectedCourseId(null);
+      }}
+      onLogout={handleLogout}
+      onLogTimerMinutes={handleLogTimerMinutes}
+    >
