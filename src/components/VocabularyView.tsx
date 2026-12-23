@@ -143,3 +143,75 @@ export function VocabularyView({ workspace, onUpdateWorkspace }: VocabularyViewP
                 ? 'bg-white text-[#1F2421] shadow-sm dark:bg-[#161917] dark:text-[#F2EFE9]'
                 : 'text-[#58615C] hover:text-[#1F2421] dark:text-[#AEB5B0]'
             }`}
+          >
+            <Layers className="h-4 w-4" />
+            Flashcards
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#757D78]" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCardIndex(0);
+              }}
+              placeholder="Search words or topics..."
+              className="w-56 rounded-lg border border-[#E4DCD0] bg-white py-2 pl-9 pr-3 text-sm focus:border-[#E8644C] focus:outline-none dark:border-[#303632] dark:bg-[#1E2220]"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowAdd((v) => !v)}
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#E8644C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#CF523C]"
+          >
+            <Plus className="h-4 w-4" />
+            Add word
+          </button>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DCD0] pb-4 dark:border-[#2B312D]">
+        <div className="flex flex-wrap items-center gap-3">
+          <select
+            aria-label="Filter by language"
+            value={langFilter}
+            onChange={(e) => {
+              setLangFilter(e.target.value);
+              setCardIndex(0);
+            }}
+            className="rounded-lg border border-[#E4DCD0] bg-white px-3 py-1.5 text-xs font-medium dark:border-[#303632] dark:bg-[#1E2220]"
+          >
+            {languages.map((l) => (
+              <option key={l} value={l}>{l === 'All' ? 'All languages' : l}</option>
+            ))}
+          </select>
+
+          <div className="flex flex-wrap items-center gap-1">
+            {(['all', 'new', 'learning', 'difficult', 'mastered'] as const).map((st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => {
+                  setStatusFilter(st);
+                  setCardIndex(0);
+                }}
+                className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  statusFilter === st
+                    ? 'bg-[#1F2421] text-white dark:bg-[#F2EFE9] dark:text-[#1F2421]'
+                    : 'text-[#58615C] hover:bg-[#F2ECE3] dark:text-[#AEB5B0] dark:hover:bg-[#262B28]'
+                }`}
+              >
+                {st === 'all' ? 'All' : STATUS_LABELS[st]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <p className="font-mono text-xs tabular-nums text-[#58615C] dark:text-[#98A09B]">
+          {filtered.length} {filtered.length === 1 ? 'word' : 'words'}
+        </p>
