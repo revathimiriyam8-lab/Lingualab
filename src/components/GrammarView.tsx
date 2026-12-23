@@ -95,3 +95,52 @@ export function GrammarView({ workspace, onUpdateWorkspace }: GrammarViewProps) 
         {/* Active grammar guide */}
         <div className="space-y-6 rounded-xl border border-[#E4DCD0] bg-white p-6 lg:col-span-8 dark:border-[#2C322E] dark:bg-[#1E2220]">
           {activeTopic && activeState ? (
+            <>
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EDE6DA] pb-4 dark:border-[#2C322E]">
+                <div>
+                  <p className="text-xs font-medium text-[#268D6D] dark:text-[#4BB894]">
+                    {activeTopic.language} · {activeTopic.level}
+                  </p>
+                  <h2 className="mt-1 text-2xl font-bold">{activeTopic.title}</h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const ws = await api.toggleGrammarBookmark(activeTopic.id);
+                    onUpdateWorkspace(ws);
+                  }}
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
+                    activeState.bookmarked
+                      ? 'border-[#E8644C] bg-[#FCECE8] text-[#B83E29] dark:bg-[#38231F] dark:text-[#F7A99A]'
+                      : 'border-[#DCD3C6] hover:bg-[#F2ECE3] dark:border-[#3A403C]'
+                  }`}
+                >
+                  <Bookmark className="h-3.5 w-3.5" />
+                  {activeState.bookmarked ? 'Bookmarked' : 'Bookmark'}
+                </button>
+              </div>
+
+              <p className="max-w-[68ch] text-sm leading-relaxed text-[#3F4742] dark:text-[#CED3CF]">
+                {activeTopic.explanation}
+              </p>
+
+              {activeTopic.formula && (
+                <div className="rounded-lg border border-[#E4DCD0] bg-[#FAF7F2] px-4 py-3 font-mono text-xs text-[#1F2421] dark:border-[#303632] dark:bg-[#161917] dark:text-[#E7E3DC]">
+                  {activeTopic.formula}
+                </div>
+              )}
+
+              {/* Examples */}
+              <div>
+                <h3 className="text-base font-semibold">Examples</h3>
+                <div className="mt-3 divide-y divide-[#EDE6DA] border-y border-[#EDE6DA] dark:divide-[#2C322E] dark:border-[#2C322E]">
+                  {activeTopic.examples.map((ex) => (
+                    <div key={ex.sentence} className="py-3">
+                      <p className="font-display text-base font-medium">{ex.sentence}</p>
+                      <p className="mt-0.5 text-sm text-[#58615C] dark:text-[#AEB5B0]">
+                        {ex.translation} · <span className="font-mono text-xs text-[#268D6D] dark:text-[#4BB894]">Focus: {ex.highlight}</span>
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
