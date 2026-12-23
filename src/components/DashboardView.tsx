@@ -241,3 +241,64 @@ export function DashboardView({ workspace, onNavigate, onOpenCourse }: Dashboard
           {nextCourse && nextLesson && (
             <div className="mt-5 border-t border-[#EDE6DA] pt-4 dark:border-[#2C322E]">
               <p className="text-xs font-medium text-[#58615C] dark:text-[#98A09B]">Bookmarked & active</p>
+              <div className="mt-2 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">{nextLesson.title}</p>
+                  <p className="text-xs text-[#58615C] dark:text-[#98A09B]">
+                    {nextCourse.language} · {nextLesson.type} · {bookmarkedLessonIds.length} bookmarked
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenCourse(nextCourse.id)}
+                  className="shrink-0 whitespace-nowrap rounded-lg bg-[#1F2421] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#323A35] dark:bg-[#F2EFE9] dark:text-[#1F2421]"
+                >
+                  Open
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* Enrolled Courses */}
+      <section>
+        <div className="flex items-baseline justify-between gap-4">
+          <h3 className="text-xl font-semibold">Current learning languages</h3>
+          <button
+            type="button"
+            onClick={() => onNavigate('courses')}
+            className="text-sm font-medium text-[#E8644C] hover:underline"
+          >
+            Browse all courses
+          </button>
+        </div>
+        {enrolledCourses.length === 0 ? (
+          <div className="mt-4 rounded-xl border border-dashed border-[#D4CBBF] p-8 text-center dark:border-[#3A403C]">
+            <p className="text-sm text-[#58615C] dark:text-[#AEB5B0]">
+              You haven’t enrolled in any courses yet. Visit the Language Library to start a learning path.
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate('courses')}
+              className="mt-4 rounded-lg bg-[#E8644C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#CF523C]"
+            >
+              Open Language Library
+            </button>
+          </div>
+        ) : (
+          <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {enrolledCourses.map((course) => {
+              const cLessons = lessons.filter((l) => l.courseId === course.id);
+              const done = cLessons.filter((l) => completedLessonIds.includes(l.id)).length;
+              const pct = cLessons.length > 0 ? Math.round((done / cLessons.length) * 100) : 0;
+              return (
+                <button
+                  key={course.id}
+                  type="button"
+                  onClick={() => onOpenCourse(course.id)}
+                  className="group overflow-hidden rounded-xl border border-[#E4DCD0] bg-white text-left transition-colors hover:border-[#CFC4B5] dark:border-[#2C322E] dark:bg-[#1E2220] dark:hover:border-[#434B46]"
+                >
+                  <CourseArtwork course={course} className="aspect-[16/9] w-full" />
+                  <div className="p-4">
+                    <div className="flex items-center justify-between gap-2 text-xs text-[#58615C] dark:text-[#98A09B]">
