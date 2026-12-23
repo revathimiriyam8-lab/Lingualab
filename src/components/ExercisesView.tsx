@@ -63,3 +63,67 @@ export function ExercisesView({ workspace, onUpdateWorkspace }: ExercisesViewPro
       const payload =
         active.type === 'multiple_choice' || active.type === 'sentence_completion'
           ? { selectedIndex: selectedOption ?? -1 }
+          : active.type === 'fill_blank' || active.type === 'translation'
+            ? { textAnswer }
+            : active.type === 'word_order'
+              ? { orderedTokens }
+              : { matches };
+
+      const res = await api.submitExercise(active.id, payload);
+      setFeedback({
+        correct: res.correct,
+        expected: res.expectedAnswer,
+        explanation: res.explanation,
+        points: res.attempt.score,
+      });
+      onUpdateWorkspace(res.workspace);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#F2ECE3] p-1 w-fit dark:bg-[#232825]">
+        {(['all', 'multiple_choice', 'fill_blank', 'word_order', 'sentence_completion', 'matching', 'translation'] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => setTypeFilter(t)}
+            className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              typeFilter === t
+                ? 'bg-white text-[#1F2421] shadow-sm dark:bg-[#161917] dark:text-[#F2EFE9]'
+                : 'text-[#58615C] hover:text-[#1F2421] dark:text-[#AEB5B0]'
+            }`}
+          >
+            {t === 'all' ? 'All types' : TYPE_LABELS[t]}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="space-y-2.5 lg:col-span-4">
+          {filtered.map((ex) => {
+            const isActive = active?.id === ex.id;
+            const lastAttempt = workspace.exerciseAttempts.find((a) => a.exerciseId === ex.id);
+            return (
+              <button
+                key={ex.id}
+                type="button"
+                onClick={() => setSelectedId(ex.id)}
+                className={`block w-full rounded-xl border p-4 text-left transition-colors ${
+                  isActive
+                    ? 'border-[#E8644C] bg-white dark:border-[#E8644C] dark:bg-[#1E2220]'
+                    : 'border-[#E4DCD0] bg-white hover:border-[#CFC4B5] dark:border-[#2C322E] dark:bg-[#1E2220]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 text-xs text-[#58615C] dark:text-[#98A09B]">
+                  <span>{ex.language} · {TYPE_LABELS[ex.type]}</span>
+                  <span className="font-mono tabular-nums">{ex.points} pts</span>
+                </div>
+                <p className="mt-1 font-display text-base font-semibold">{ex.title}</p>
+                {lastAttempt && (
+                  <p className={`mt-1 text-xs ${lastAttempt.correct ? 'text-[#268D6D] dark:text-[#4BB894]' : 'text-[#C94C35] dark:text-[#F59A89]'}`}>
+                    Last attempt: {lastAttempt.correct ? 'Passed' : 'Needs review'}
+                  </p>
+                )}
